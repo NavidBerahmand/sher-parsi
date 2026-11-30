@@ -1319,10 +1319,11 @@ body.psheet-open .top-edge { height: calc(env(safe-area-inset-top, 0px) + var(--
 .tl-mode svg { fill: currentColor; stroke: none; }
 .tl-page .page-title { text-align: center; padding-bottom: 14px; }
 .tl-x { display: flex; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 40px; }
-.tl-ruler { position: sticky; right: 0; z-index: 3; flex: none; width: 96px; background: var(--bg); border-left: 1.5px solid var(--ink); }
-.tl-ruler i { position: absolute; left: 0; width: 9px; height: 1px; background: var(--ink); opacity: .55; }
-.tl-ruler i.h { width: 18px; height: 1.5px; opacity: .8; }
-.tl-ruler i.c { width: 30px; height: 2px; opacity: 1; transform: translateY(-.5px); }
+.tl-ruler { position: sticky; right: 0; z-index: 3; flex: none; width: 96px; background: var(--bg); }
+/* The ruler's lines are the page's year lines carried on (Navid 2026-11-30): same colour and weight, no edge between. */
+.tl-ruler i { position: absolute; left: 0; width: 20px; height: 1px; background: var(--muted); opacity: .1; }
+.tl-ruler i.h { opacity: .18; }
+.tl-ruler i.c { width: 32px; height: 2px; background: var(--ink); opacity: .45; transform: translateY(-.5px); }
 .tl-ruler span { position: absolute; right: 8px; left: 24px; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; white-space: nowrap; pointer-events: none; }
 .tl-ruler span b { font-weight: var(--fw-meta); font-size: .7rem; color: var(--muted); font-feature-settings: "tnum"; }
 .tl-ruler span.h b { font-size: .8rem; color: var(--ink-soft, var(--ink)); }
