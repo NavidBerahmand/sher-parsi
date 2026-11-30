@@ -738,7 +738,8 @@ async function viewTimeline() {
   let yOf; // year → y
   const layout = () => {
     const wide = window.innerWidth >= 860;
-    const D = wide ? 40 : 40, gap = 6, laneW = D + gap, S = wide ? 9 : 8, minH = D + 150, top = 30;
+    const gap = 6, S = wide ? 9 : 8, top = 30;
+    let D = 40;
     const y0 = Math.floor(poets[0].b / 10) * 10 - 10, y1 = Math.ceil(Math.max(...poets.map((p) => p.d)) / 10) * 10 + 10;
     if (mode === 'true') yOf = (y) => top + (y - y0) * S;
     else {
@@ -754,24 +755,40 @@ async function viewTimeline() {
         return ys[lo] + (ys[hi] - ys[lo]) * (y - ev[lo]) / (ev[hi] - ev[lo]);
       };
     }
-    // Lanes: each life takes the first lane (nearest the ruler) that is free from its birth on.
-    const free = [];
-    els.forEach((el, i) => {
-      const p = poets[i], t = yOf(p.b) - D / 2, h = Math.max(yOf(p.d) - t, minH);
-      let k = free.findIndex((f) => f <= t);
-      if (k < 0) { k = free.length; free.push(0); }
-      free[k] = t + h + 8;
-      el.style.cssText = `--d:${D}px;top:${t}px;right:${k * laneW + gap}px;width:${D}px;height:${h}px`;
-    });
+    // Lanes: each life takes the first lane that is free from its birth on; lane 0 is the middle one.
+    const room = box.clientWidth - ruler.offsetWidth;
+    let free, spot;
+    const pack = () => {
+      free = []; spot = [];
+      const minH = D + 150;
+      poets.forEach((p, i) => {
+        const t = yOf(p.b) - D / 2, h = Math.max(yOf(p.d) - t, minH);
+        let k = free.findIndex((f) => f <= t);
+        if (k < 0) { k = free.length; free.push(0); }
+        free[k] = t + h + 8;
+        spot[i] = [k, t, h];
+      });
+    };
+    pack();
+    // On a wide screen the capsules narrow (down to 30px) so that every lane fits without sideways scrolling.
+    if (wide && free.length * (D + gap) + gap > room) { D = Math.max(30, Math.floor((room - gap) / free.length) - gap); pack(); }
+    const laneW = D + gap, n = free.length;
+    // The lanes fill from the middle outwards, so the whole timeline is centred on the page (Navid 2026-11-30).
+    const order = [...Array(n).keys()].sort((a, b) => Math.abs(a - (n - 1) / 2) - Math.abs(b - (n - 1) / 2) || b - a);
+    const lanesW = n * laneW + gap;
+    const off = Math.max(gap, (room - lanesW) / 2 + gap);
+    els.forEach((el, i) => { const [k, t, h] = spot[i]; el.style.cssText = `--d:${D}px;top:${t}px;right:${off + order[k] * laneW}px;width:${D}px;height:${h}px`; });
     const h = Math.max(...free, yOf(y1)) + 40;
-    tl.style.width = `${free.length * laneW + gap * 2}px`;
+    tl.style.width = `${Math.max(room, lanesW + gap * 2)}px`;
     tl.style.height = ruler.style.height = `${h}px`;
-    // The ruler: a hairline every 10 years, longer every 50, longest with the year and the century every 100.
+    // The ruler: a line every 10 years with its year, longer and darker every 50, longest with the century every 100.
+    // Small years drop out where packed mode squeezes them too close.
     let r = '';
     for (let y = y0; y <= y1; y += 10) {
-      const c = y % 100 === 0, half = y % 50 === 0;
-      r += `<i class="${c ? 'c' : half ? 'h' : ''}" style="top:${yOf(y)}px"></i>`;
-      if (c) r += `<span style="top:${yOf(y)}px"><b>${fa(y)}</b><small>قرن ${TL_ORD[y / 100 + 1] || fa(y / 100 + 1)}</small></span>`;
+      const c = y % 100 === 0, half = y % 50 === 0, at = yOf(y), room10 = Math.min(yOf(y + 10) - at, at - yOf(y - 10));
+      r += `<i class="${c ? 'c' : half ? 'h' : ''}" style="top:${at}px"></i>`;
+      if (c) r += `<span class="c" style="top:${at}px"><b>${fa(y)}</b><small>قرن ${TL_ORD[y / 100 + 1] || fa(y / 100 + 1)}</small></span>`;
+      else if (room10 >= (half ? 22 : 30)) r += `<span class="${half ? 'h' : ''}" style="top:${at}px"><b>${fa(y)}</b></span>`;
     }
     ruler.innerHTML = r;
     // Every ruler line runs on under the lanes across the whole page (Navid 2026-11-30).
@@ -796,7 +813,8 @@ async function viewTimeline() {
   let rw = 0, lastW = window.innerWidth;
   const onResize = () => { if (!tl.isConnected) { window.removeEventListener('resize', onResize); return; } cancelAnimationFrame(rw); rw = requestAnimationFrame(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; layout(); } }); };
   window.addEventListener('resize', onResize);
-  box.scrollLeft = 0;
+  // Narrow screens scroll sideways: start with the middle of the timeline in view.
+  box.scrollLeft = -(box.scrollWidth - box.clientWidth) / 2;
   wireClose('pageX');
 }
 
