@@ -8,7 +8,7 @@
 // '/' on sorayesh.com ('/sher-parsi/' on the old GitHub Pages copy): <base> in index.html.
 export const BASE = new URL(document.baseURI).pathname.replace(/[^/]*$/, '');
 export const SITE = 'https://sorayesh.com/';
-const PAGES = new Set(['poets', 'saved', 'search', 'fal']);
+const PAGES = new Set(['poets', 'saved', 'search', 'fal', 'timeline']);
 const known = new Map(); // address path → route, for every link drawn
 const trim = (s) => String(s || '').replace(/^\/+|\/+$/g, '');
 

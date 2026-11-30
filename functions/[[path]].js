@@ -12,6 +12,8 @@ const PAGES = {
   saved: ['کتابخانهٔ من', 'کتاب‌ها، سخنوران، شعرها و بیت‌هایی که نشان کرده‌ای.', false],
   search: ['جست‌وجو', 'جست‌وجو در همهٔ اشعار سُرایش.', false],
   fal: ['فال حافظ', 'فال حافظ در سُرایش.', false],
+  // Navid's own page (2026-11-30): no link to it anywhere on the site, and kept out of search engines.
+  timeline: ['گاه‌شمار سخنوران', 'سخنوران پارسی بر خط زمان.', false],
 };
 const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
