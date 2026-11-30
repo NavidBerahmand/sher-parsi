@@ -734,13 +734,13 @@ async function viewTimeline() {
   const years = (p) => (!p.okB && !p.okD ? `حدود ${fa(p.b)}–${fa(p.d)}` : `${p.okB ? '' : 'حدود '}${fa(p.b)}–${p.okD ? '' : 'حدود '}${fa(p.d)}`);
   main.innerHTML = `${pageClose()}
     <div class="wrap tl-page fadein"><div class="page-title"><h1>گاه‌شمار سخنوران</h1><p id="tlSub"></p></div></div>
-    <div class="tl-x" id="tlX"><div class="tl-side"><div class="tl-ruler" id="tlRuler"></div><div class="tl-ev" id="tlEv"></div></div><div class="tl" id="tl">${poets.map((p) => {
+    <div class="tl-x" id="tlX"><div class="tl" id="tl"><div class="tl-side" id="tlSide"><div class="tl-ruler" id="tlRuler"></div><div class="tl-ev" id="tlEv"></div></div>${poets.map((p) => {
       const fog = !p.okB || !p.okD;
       return `<a class="tl-cap${fog ? ' fog' : ''}${onWall.has(p.slug) ? ' wall' : ''}" href="${esc(toHref(`#/c/${p.slug}`))}">`
         + `<span class="tl-pic"><img src="${esc(portrait(p.slug, dark))}" alt="" width="1024" height="1024" loading="lazy" decoding="async"></span>`
         + `<span class="tl-txt"><b>${esc(p.name)}</b><small>${years(p)}</small></span></a>`;
     }).join('')}</div></div>`;
-  const box = $('#tlX'), tl = $('#tl'), ruler = $('#tlRuler'), evCol = $('#tlEv'), els = [...tl.querySelectorAll('.tl-cap')];
+  const box = $('#tlX'), tl = $('#tl'), side = $('#tlSide'), ruler = $('#tlRuler'), evCol = $('#tlEv'), els = [...tl.querySelectorAll('.tl-cap')];
   const sync = () => { $('#tlSub').textContent = `${fa(poets.length)} سخنور · سال‌ها هجری قمری`; };
 
   let yOf; // year → y
@@ -764,7 +764,8 @@ async function viewTimeline() {
       };
     }
     // Lanes: each life takes the first lane that is free from its birth on; lane 0 is the middle one.
-    const room = box.clientWidth - ruler.offsetWidth - evCol.offsetWidth; // years and events share one sticky column on the right (Navid 2026-11-30)
+    // Years and events share one column that hugs the right-most lane and moves out with it (Navid 2026-11-30).
+    const sideW = side.offsetWidth, room = box.clientWidth - sideW;
     let free, spot;
     const pack = () => {
       free = []; spot = [];
@@ -784,11 +785,12 @@ async function viewTimeline() {
     // The lanes fill from the middle outwards, so the whole timeline is centred on the page (Navid 2026-11-30).
     const order = [...Array(n).keys()].sort((a, b) => Math.abs(a - (n - 1) / 2) - Math.abs(b - (n - 1) / 2) || b - a);
     const lanesW = n * laneW + gap;
-    const off = Math.max(gap, (room - lanesW) / 2 + gap);
+    const sideR = Math.max(12, (room - lanesW) / 2), off = sideR + sideW; // the whole group (years, events, lanes) is centred
     els.forEach((el, i) => { const [k, t, h] = spot[i]; el.style.cssText = `--d:${D}px;top:${t}px;right:${off + order[k] * laneW}px;width:${D}px;height:${h}px`; });
     const h = Math.max(...free, yOf(y1)) + 40;
-    tl.style.width = `${Math.max(room, lanesW + gap * 2)}px`;
+    tl.style.width = `${Math.max(box.clientWidth, sideR + sideW + lanesW + gap)}px`;
     tl.style.height = ruler.style.height = evCol.style.height = `${h}px`;
+    side.style.right = `${sideR}px`;
     // The ruler: a line every 10 years with its year, longer and darker every 50, longest with the century every 100.
     // Small years drop out where packed mode squeezes them too close.
     let r = '';
@@ -804,22 +806,19 @@ async function viewTimeline() {
     let g = '';
     for (let y = y0; y <= y1; y += 10) g += `<i class="tl-grid${y % 100 === 0 ? ' c' : y % 50 === 0 ? ' h' : ''}" style="top:${yOf(y)}px"></i>`;
     tl.insertAdjacentHTML('afterbegin', g);
-    // Events: a dot on the year line, the title beside it; a label that would touch the one above moves down a little.
-    let e = '<span class="tl-evh" style="top:22px"><b>رویدادها</b></span>' + g, last = 40;
-    TL_EVENTS.forEach(([y, t, m]) => {
-      if (y < y0 || y > y1) return;
-      const at = yOf(y), lt = Math.max(at - 9, last + 6);
-      last = lt + 22;
-      e += `<i class="tl-dot" style="top:${at}px"></i><span style="top:${lt}px"><b>${esc(t)}</b></span>`;
-    });
-    evCol.innerHTML = e;
+    // Events: a dot on the year line, the title written downwards from it (Navid 2026-11-30); a title that would run into
+    // the next one moves that one down.
+    evCol.innerHTML = TL_EVENTS.filter(([y]) => y >= y0 && y <= y1)
+      .map(([y, t]) => `<i class="tl-dot" style="top:${yOf(y)}px"></i><span data-y="${yOf(y)}"><b>${esc(t)}</b></span>`).join('');
+    let last = 0;
+    evCol.querySelectorAll('span').forEach((sp) => { const t = Math.max(+sp.dataset.y + 8, last + 10); sp.style.top = `${t}px`; last = t + sp.offsetHeight; });
   };
   sync(); layout();
   let rw = 0, lastW = window.innerWidth;
   const onResize = () => { if (!tl.isConnected) { window.removeEventListener('resize', onResize); return; } cancelAnimationFrame(rw); rw = requestAnimationFrame(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; layout(); } }); };
   window.addEventListener('resize', onResize);
-  // Narrow screens scroll sideways: start with the middle of the timeline in view.
-  box.scrollLeft = -(box.scrollWidth - box.clientWidth) / 2;
+  // Narrow screens scroll sideways: start at the right, with the years and the first lanes in view.
+  box.scrollLeft = 0;
   wireClose('pageX');
 }
 
@@ -1701,7 +1700,7 @@ async function route(keepScroll = false) {
   if (!keepScroll) (view === 'poem' && sheetEl ? sheetEl.querySelector('.psheet') : main).focus({ preventScroll: true });
 }
 // Site version, shown very small in the bottom-right corner, in the menu and in «درباره». Bump it with each release.
-export const VERSION = '1.0.16';
+export const VERSION = '1.0.17';
 {
   const v = document.createElement('div');
   v.className = 'site-ver'; v.setAttribute('aria-hidden', 'true');
