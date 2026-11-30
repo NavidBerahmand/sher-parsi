@@ -738,7 +738,7 @@ async function viewTimeline() {
   let yOf; // year → y
   const layout = () => {
     const wide = window.innerWidth >= 860;
-    const gap = 6, S = wide ? 9 : 8, top = 30;
+    const gap = 6, S = wide ? 9 : 8, top = 72; // room above the first year for the unit, «سال هجری قمری»
     let D = 40;
     const y0 = Math.floor(poets[0].b / 10) * 10 - 10, y1 = Math.ceil(Math.max(...poets.map((p) => p.d)) / 10) * 10 + 10;
     if (mode === 'true') yOf = (y) => top + (y - y0) * S;
@@ -790,7 +790,7 @@ async function viewTimeline() {
       if (c) r += `<span class="c" style="top:${at}px"><b>${fa(y)}</b><small>قرن ${TL_ORD[y / 100 + 1] || fa(y / 100 + 1)}</small></span>`;
       else if (room10 >= (half ? 22 : 30)) r += `<span class="${half ? 'h' : ''}" style="top:${at}px"><b>${fa(y)}</b></span>`;
     }
-    ruler.innerHTML = r;
+    ruler.innerHTML = '<span class="tl-unit">سال<br>هجری قمری</span>' + r;
     // Every ruler line runs on under the lanes across the whole page (Navid 2026-11-30).
     tl.querySelectorAll('.tl-grid').forEach((n) => n.remove());
     let g = '';

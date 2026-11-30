@@ -1329,10 +1329,11 @@ body.psheet-open .top-edge { height: calc(env(safe-area-inset-top, 0px) + var(--
 .tl-ruler span.c { left: 36px; right: 4px; align-items: flex-end; padding: 3px 0; }
 .tl-ruler span.c b { font-weight: var(--fw-title); font-size: 1.05rem; color: var(--ink); }
 .tl-ruler span.c small { font-size: .68rem; color: var(--muted); margin-top: 1px; }
+.tl-unit { position: absolute; top: 0; left: 4px; right: 6px; display: block; padding: 4px 0; text-align: center; font-size: .68rem; line-height: 1.3; color: var(--ink); font-weight: var(--fw-name); }
 .tl { position: relative; flex: none; min-width: calc(100% - 64px); }
 .tl-grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--muted); opacity: .1; pointer-events: none; }
 .tl-grid.h { opacity: .18; }
-.tl-grid.c { opacity: .32; }
+.tl-grid.c { height: 2px; background: var(--ink); opacity: .45; transform: translateY(-.5px); }
 .tl-cap { position: absolute; display: flex; flex-direction: column; align-items: center; border-radius: calc(var(--d) / 2); background: #cfcec2; color: var(--ink); text-decoration: none; }
 :root[data-theme="dark"] .tl-cap { background: #33352f; }
 .tl-cap:hover { background: #c9c9bc; }
