@@ -1315,27 +1315,42 @@ body.psheet-open .top-edge { height: calc(env(safe-area-inset-top, 0px) + var(--
    The backdrop stays (transparent) so a tap outside the sheet still closes it. */
 .psheet-backdrop { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; top: var(--sheet-top); }
 
-/* Timeline (Navid's own page, sorayesh.com/timeline, 2026-11-30): poets on one vertical time axis. */
+/* Timeline (Navid's own page, sorayesh.com/timeline, 2026-11-30): lives as capsules beside a year ruler. */
 .tl-mode svg { fill: currentColor; stroke: none; }
-.tl-page .page-title { text-align: center; padding-bottom: 8px; }
-.tl { position: relative; width: calc(100% - 2 * var(--gutter)); max-width: 1180px; margin: 0 auto; direction: ltr; }
-.tl-lines { position: absolute; inset: 0; width: 100% !important; height: 100% !important; overflow: visible; pointer-events: none; }
-.tl-axis { stroke: var(--muted); stroke-opacity: .45; stroke-width: 1.5; }
-.tl-tick { stroke: var(--muted); stroke-opacity: .45; stroke-width: 1.5; }
-.tl-link { stroke: var(--muted); stroke-opacity: .35; stroke-width: 1; fill: none; }
-.tl-dot { fill: var(--muted); }
-.tl-p { position: absolute; display: flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; direction: rtl; }
-.tl-p.r { flex-direction: row-reverse; }
-.tl-pic { flex: none; width: var(--d); height: var(--d); border-radius: 50%; overflow: hidden; background: #585e4a; }
+.tl-page .page-title { text-align: center; padding-bottom: 14px; }
+.tl-x { display: flex; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 40px; }
+.tl-ruler { position: sticky; right: 0; z-index: 3; flex: none; width: 64px; background: var(--bg); border-left: 1px solid var(--line); }
+.tl-ruler i { position: absolute; left: 0; width: 8px; height: 1px; background: var(--muted); opacity: .45; }
+.tl-ruler i.h { width: 16px; opacity: .6; }
+.tl-ruler i.c { width: 28px; opacity: .9; }
+.tl-ruler span { position: absolute; right: 6px; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; white-space: nowrap; background: var(--bg); padding: 2px 0; }
+.tl-ruler b { font-weight: var(--fw-name); font-size: .86rem; color: var(--ink); }
+.tl-ruler small { font-size: .66rem; color: var(--muted); }
+.tl { position: relative; flex: none; min-width: calc(100% - 64px); }
+.tl-grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--line); pointer-events: none; }
+.tl-cap { position: absolute; display: flex; flex-direction: column; align-items: center; border-radius: calc(var(--d) / 2); background: rgb(88 94 74 / .24); color: var(--ink); text-decoration: none; }
+:root[data-theme="dark"] .tl-cap { background: rgb(255 255 255 / .11); }
+.tl-cap:hover { background: rgb(88 94 74 / .28); }
+:root[data-theme="dark"] .tl-cap:hover { background: rgb(255 255 255 / .13); }
+.tl-pic { position: relative; z-index: 1; flex: none; width: var(--d); height: var(--d); border-radius: 50%; overflow: hidden; background: #585e4a; }
 :root[data-theme="dark"] .tl-pic { background: #2f3526; }
 .tl-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.tl-txt { min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
-.tl-p.r .tl-txt { align-items: flex-end; text-align: left; }
-.tl-p.l .tl-txt { align-items: flex-start; text-align: right; }
-.tl-txt b { font-weight: var(--fw-name); font-size: .9rem; overflow-wrap: anywhere; }
-.tl-txt small { color: var(--muted); font-size: .78rem; }
-.tl-p:hover b { color: var(--accent); }
-.tl-c { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; padding: 3px 10px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); line-height: 1.3; direction: rtl; white-space: nowrap; }
-.tl-c b { font-weight: var(--fw-name); font-size: .8rem; }
-.tl-c small { color: var(--muted); font-size: .7rem; }
-@media (min-width: 860px) { .tl-txt b { font-size: 1rem; } .tl-txt small { font-size: .84rem; } }
+.tl-txt { position: relative; z-index: 1; flex: 1; min-height: 0; overflow: hidden; writing-mode: vertical-rl; direction: ltr; display: flex; gap: 2px; padding: 8px 0 10px; line-height: 1.2; white-space: nowrap; }
+.tl-txt b, .tl-txt small { direction: rtl; unicode-bidi: isolate; }
+.tl-txt b { font-weight: var(--fw-name); font-size: .84rem; }
+.tl-txt small { color: var(--muted); font-size: .7rem; }
+/* Estimated years: a soft fog around the capsule, drifting while on screen; thicker at an estimated end. */
+.tl-cap.fog { background: rgb(88 94 74 / .07); }
+:root[data-theme="dark"] .tl-cap.fog { background: rgb(255 255 255 / .04); }
+.tl-fog { position: absolute; inset: -14px -12px; pointer-events: none; overflow: visible; }
+.tl-fog i { position: absolute; left: -30%; right: -30%; height: 42%; border-radius: 50%; background: radial-gradient(closest-side, rgb(120 126 104 / .22), rgb(120 126 104 / 0)); opacity: .55; }
+:root[data-theme="dark"] .tl-fog i { background: radial-gradient(closest-side, rgb(220 224 205 / .14), rgb(220 224 205 / 0)); }
+.tl-fog i:nth-child(1) { top: -6%; }
+.tl-fog i:nth-child(2) { top: 30%; opacity: .3; }
+.tl-fog i:nth-child(3) { bottom: -6%; }
+.tl-cap:not(.fog-b) .tl-fog i:nth-child(1), .tl-cap:not(.fog-d) .tl-fog i:nth-child(3) { opacity: .12; }
+.tl-cap.live .tl-fog i:nth-child(1) { animation: tlFog 9s ease-in-out infinite alternate; }
+.tl-cap.live .tl-fog i:nth-child(2) { animation: tlFog 13s ease-in-out -4s infinite alternate-reverse; }
+.tl-cap.live .tl-fog i:nth-child(3) { animation: tlFog 11s ease-in-out -7s infinite alternate; }
+@keyframes tlFog { from { transform: translate(-14px, -6px) scale(.9); } to { transform: translate(14px, 8px) scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .tl-cap.live .tl-fog i { animation: none !important; } }

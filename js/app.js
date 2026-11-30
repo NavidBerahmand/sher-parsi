@@ -701,10 +701,12 @@ async function viewPoets() {
 }
 
 // Navid's own timeline page (2026-11-30): sorayesh.com/timeline, linked from nowhere on the site.
-// Every poet on one vertical time axis, oldest at the top, placed at their birth year (lunar hijri, from
-// Ganjoor: data/timeline.json, tools/timeline.py). Two modes, switched by the disc beside the close button:
-// 'true' = one fixed number of pixels per year, so empty stretches of time stay empty;
-// 'packed' = the years in which no poet was born are squeezed out and the portraits sit close together.
+// Every poet's life is a capsule from birth (top, with the portrait) to death, in lanes side by side, oldest at
+// the top; a ruler on the right marks every 10 years (lunar hijri, from Ganjoor: data/timeline.json,
+// tools/timeline.py). Lives whose years are only estimates sit in a slowly drifting fog and read «حدود …».
+// Two modes, switched by the disc beside the close button: 'true' = one fixed number of pixels per year;
+// 'packed' = long stretches in which nobody was born or died are squeezed (the ruler shows where).
+// Too many lives overlap to fit a phone's width (up to 34 at once), so the lanes scroll sideways under the ruler.
 let timelineP = null;
 const TL_ORD = ['', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم', 'سیزدهم', 'چهاردهم', 'پانزدهم'];
 async function viewTimeline() {
@@ -715,95 +717,90 @@ async function viewTimeline() {
   let mode = 'true';
   try { if (localStorage.getItem('sp.tlMode') === 'packed') mode = 'packed'; } catch { /* storage blocked */ }
   const dark = settings.get().theme === 'dark';
-  const yr = (y) => fa(y);
-  const poets = rows.map(([slug, nick, b, d, f]) => ({ slug, name: NAMES[slug] || nick, b, d, f }));
+  const poets = rows.map(([slug, nick, b, d, f]) => ({ slug, name: NAMES[slug] || nick, b, d, okB: !!(f & 1), okD: !!(f & 2) }));
+  // «۷۲۶–۷۹۲»; an estimated year gets «حدود»; both estimated: one «حدود» for the pair.
+  const years = (p) => (!p.okB && !p.okD ? `حدود ${fa(p.b)}–${fa(p.d)}` : `${p.okB ? '' : 'حدود '}${fa(p.b)}–${p.okD ? '' : 'حدود '}${fa(p.d)}`);
   main.innerHTML = `${pageClose()}<button class="icon-btn page-dl tl-mode tip-l" id="tlMode"></button>
     <div class="wrap tl-page fadein"><div class="page-title"><h1>گاه‌شمار سخنوران</h1><p id="tlSub"></p></div></div>
-    <div class="tl" id="tl"><svg class="tl-lines" id="tlLines" aria-hidden="true"></svg>${poets.map((p, i) => `<a class="tl-p" data-i="${i}" href="${esc(toHref(`#/c/${p.slug}`))}">`
-      + `<span class="tl-pic"><img src="${esc(portrait(p.slug, dark))}" alt="" width="1024" height="1024" loading="lazy" decoding="async"></span>`
-      + `<span class="tl-txt"><b>${esc(p.name)}</b><small>${yr(p.b)}–${yr(p.d)}</small></span></a>`).join('')}</div>`;
-  const tl = $('#tl'), svg = $('#tlLines'), btn = $('#tlMode'), els = [...tl.querySelectorAll('.tl-p')];
+    <div class="tl-x" id="tlX"><div class="tl-ruler" id="tlRuler"></div><div class="tl" id="tl">${poets.map((p) => {
+      const fog = !p.okB || !p.okD;
+      return `<a class="tl-cap${fog ? ' fog' : ''}${p.okB ? '' : ' fog-b'}${p.okD ? '' : ' fog-d'}" href="${esc(toHref(`#/c/${p.slug}`))}">`
+        + (fog ? '<span class="tl-fog" aria-hidden="true"><i></i><i></i><i></i></span>' : '')
+        + `<span class="tl-pic"><img src="${esc(portrait(p.slug, dark))}" alt="" width="1024" height="1024" loading="lazy" decoding="async"></span>`
+        + `<span class="tl-txt"><b>${esc(p.name)}</b><small>${years(p)}</small></span></a>`;
+    }).join('')}</div></div>`;
+  const box = $('#tlX'), tl = $('#tl'), ruler = $('#tlRuler'), btn = $('#tlMode'), els = [...tl.querySelectorAll('.tl-cap')];
   const sync = () => {
     const tip = mode === 'true' ? 'جمع کردن سال‌های خالی' : 'فاصلهٔ واقعی سال‌ها';
     btn.innerHTML = ms(mode === 'true' ? 'unfold_less' : 'unfold_more');
     btn.setAttribute('aria-label', tip); btn.dataset.tip = tip;
     $('#tlSub').textContent = `${fa(poets.length)} سخنور · سال‌ها هجری قمری · ${mode === 'true' ? 'فاصله‌ها به اندازهٔ سال‌ها' : 'سال‌های خالی جمع شده'}`;
   };
+  let yOf; // year → y
   const layout = () => {
-    const W = tl.clientWidth, wide = W >= 860;
-    const D = wide ? 60 : 46, H = D + 10, gapX = wide ? 22 : 12, side = 1; // one lane each side: a link never crosses a portrait
-    const ax = Math.round(W / 2), laneW = Math.min(380, Math.floor((ax - gapX - (wide ? 32 : 14)) / side));
-    const S = wide ? 10 : 9; // pixels per year in the true mode
-    const top = 64, y0 = poets[0].b - 10, c0 = Math.floor((poets[0].b - 1) / 100) * 100;
-    // Lanes: the nearest to the axis first, right side then left, so the portraits hug the line.
-    const lanes = [];
-    for (let k = 0; k < side; k++) for (const r of [1, 0]) lanes.push({ r, k, free: 0 });
-    const marks = []; // century labels on the axis: [y, text]; no portrait may sit on one
-    const at = new Array(poets.length);
-    const yOf = (y) => top + (y - y0) * S; // year → y on the axis, true mode
-    if (mode === 'true') {
-      marks.push([top - 30, c0]);
-      for (let c = c0 + 100; c <= poets[poets.length - 1].d; c += 100) marks.push([yOf(c), c]);
+    const wide = window.innerWidth >= 860;
+    const D = wide ? 40 : 40, gap = 6, laneW = D + gap, S = wide ? 9 : 8, minH = D + 150, top = 30;
+    const y0 = Math.floor(poets[0].b / 10) * 10 - 10, y1 = Math.ceil(Math.max(...poets.map((p) => p.d)) / 10) * 10 + 10;
+    if (mode === 'true') yOf = (y) => top + (y - y0) * S;
+    else {
+      // Packed: between two neighbouring births or deaths the first 6 years keep their true height, the rest shrink to a sixth.
+      const ev = [...new Set([y0, y1, ...poets.flatMap((p) => [p.b, p.d])])].sort((a, b) => a - b);
+      const ys = [top];
+      for (let i = 1; i < ev.length; i++) { const g = ev[i] - ev[i - 1]; ys.push(ys[i - 1] + S * (Math.min(g, 6) + Math.max(0, g - 6) / 6)); }
+      yOf = (y) => {
+        let lo = 0, hi = ev.length - 1;
+        if (y <= ev[0]) return ys[0];
+        if (y >= ev[hi]) return ys[hi];
+        while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ev[m] <= y) lo = m; else hi = m; }
+        return ys[lo] + (ys[hi] - ys[lo]) * (y - ev[lo]) / (ev[hi] - ev[lo]);
+      };
     }
-    const markY = marks.map(([y]) => y);
-    // Packed: each poet tries to sit just under the one before (a little lower when years went by with nobody
-    // born), and every new century first gets a line of its own across all lanes.
-    let lastC = c0 - 100, prevT = top - 56, prevB = poets[0].b;
-    poets.forEach((p, i) => {
-      let want;
-      if (mode === 'true') want = yOf(p.b) - H / 2;
-      else {
-        const c = Math.floor((p.b - 1) / 100) * 100;
-        if (c > lastC) {
-          const my = i ? Math.max(...lanes.map((L) => L.free)) + 22 : top - 30;
-          marks.push([my, c]); markY.push(my);
-          lanes.forEach((L) => { L.free = my + 22; });
-          lastC = c;
-        }
-        want = prevT + Math.min((p.b - prevB) * 0.8, H / 2);
-      }
-      let best = null;
-      for (const L of lanes) {
-        let t = Math.max(want, L.free);
-        for (const m of markY) if (t < m + 16 && t + H > m - 16) t = m + 16;
-        if (!best || t < best.t - 0.5) best = { L, t };
-      }
-      best.L.free = best.t + H + 6;
-      prevT = best.t; prevB = p.b;
-      at[i] = { ...best, ay: mode === 'true' ? yOf(p.b) : best.t + H / 2 };
-    });
-    const h = Math.max(...lanes.map((L) => L.free), ...markY) + 60;
-    tl.style.height = `${h}px`;
-    svg.setAttribute('viewBox', `0 0 ${W} ${h}`); svg.setAttribute('width', W); svg.setAttribute('height', h);
-    let lines = `<line class="tl-axis" x1="${ax}" y1="0" x2="${ax}" y2="${h}"/>`;
-    if (mode === 'true') for (let c = c0 + 50; c < poets[poets.length - 1].d; c += 100) lines += `<line class="tl-tick" x1="${ax - 5}" y1="${yOf(c)}" x2="${ax + 5}" y2="${yOf(c)}"/>`;
+    // Lanes: each life takes the first lane (nearest the ruler) that is free from its birth on.
+    const free = [];
     els.forEach((el, i) => {
-      const { L, t, ay } = at[i];
-      const x = L.r ? ax + gapX + L.k * laneW : ax - gapX - (L.k + 1) * laneW;
-      el.className = `tl-p ${L.r ? 'r' : 'l'}`;
-      el.style.cssText = `--d:${D}px;top:${t}px;left:${x}px;width:${laneW - 6}px;height:${H}px`;
-      const px = L.r ? x : x + laneW - 6, py = t + H / 2;
-      lines += `<path class="tl-link" d="M${ax} ${ay}L${px} ${py}"/><circle class="tl-dot" cx="${ax}" cy="${ay}" r="2.5"/>`;
+      const p = poets[i], t = yOf(p.b) - D / 2, h = Math.max(yOf(p.d) - t, minH);
+      let k = free.findIndex((f) => f <= t);
+      if (k < 0) { k = free.length; free.push(0); }
+      free[k] = t + h + 8;
+      el.style.cssText = `--d:${D}px;top:${t}px;right:${k * laneW + gap}px;width:${D}px;height:${h}px`;
     });
-    svg.innerHTML = lines;
-    tl.querySelectorAll('.tl-c').forEach((n) => n.remove());
-    tl.insertAdjacentHTML('beforeend', marks.map(([y, c]) => `<span class="tl-c" style="top:${y}px;left:${ax}px"><b>قرن ${TL_ORD[c / 100 + 1] || fa(c / 100 + 1)}</b><small>${fa(c)}</small></span>`).join(''));
+    const h = Math.max(...free, yOf(y1)) + 40;
+    tl.style.width = `${free.length * laneW + gap * 2}px`;
+    tl.style.height = ruler.style.height = `${h}px`;
+    // The ruler: a hairline every 10 years, longer every 50, longest with the year and the century every 100.
+    let r = '';
+    for (let y = y0; y <= y1; y += 10) {
+      const c = y % 100 === 0, half = y % 50 === 0;
+      r += `<i class="${c ? 'c' : half ? 'h' : ''}" style="top:${yOf(y)}px"></i>`;
+      if (c) r += `<span style="top:${yOf(y)}px"><b>${fa(y)}</b><small>قرن ${TL_ORD[y / 100 + 1] || fa(y / 100 + 1)}</small></span>`;
+    }
+    ruler.innerHTML = r;
+    // A hairline across the lanes at every century.
+    tl.querySelectorAll('.tl-grid').forEach((n) => n.remove());
+    let g = '';
+    for (let y = Math.ceil(y0 / 100) * 100; y <= y1; y += 100) g += `<i class="tl-grid" style="top:${yOf(y)}px"></i>`;
+    tl.insertAdjacentHTML('afterbegin', g);
   };
   sync(); layout();
+  // The fog drifts only while it is on screen.
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('live', e.isIntersecting)), { rootMargin: '200px' }) : null;
+  els.forEach((el) => { if (el.classList.contains('fog')) { if (io) io.observe(el); else el.classList.add('live'); } });
   btn.addEventListener('click', () => {
-    // Keep the poet nearest the middle of the screen where it was.
-    const mid = window.innerHeight / 2;
-    let el = null, dy = 1e9;
-    els.forEach((e) => { const r = e.getBoundingClientRect(); const d = Math.abs(r.top - mid); if (d < dy) { dy = d; el = e; } });
-    const before = el?.getBoundingClientRect().top;
+    // Keep the year in the middle of the screen where it was.
+    const mid = window.innerHeight / 2, tTop = tl.getBoundingClientRect().top;
+    const yMid = mid - tTop; // y inside the timeline before
+    // invert the old mapping by a scan of the ruler years
+    let yr = poets[0].b, best = 1e9;
+    for (let y = poets[0].b - 20; y <= poets[poets.length - 1].d + 20; y++) { const d = Math.abs(yOf(y) - yMid); if (d < best) { best = d; yr = y; } }
     mode = mode === 'true' ? 'packed' : 'true';
     try { localStorage.setItem('sp.tlMode', mode); } catch { /* storage blocked */ }
     sync(); layout();
-    if (el) window.scrollBy(0, el.getBoundingClientRect().top - before);
+    window.scrollTo(0, window.scrollY + tTop + yOf(yr) - mid);
   });
-  let rw = 0, lastW = tl.clientWidth;
-  const onResize = () => { if (!tl.isConnected) { window.removeEventListener('resize', onResize); return; } cancelAnimationFrame(rw); rw = requestAnimationFrame(() => { if (tl.clientWidth !== lastW) { lastW = tl.clientWidth; layout(); } }); };
+  let rw = 0, lastW = window.innerWidth;
+  const onResize = () => { if (!tl.isConnected) { window.removeEventListener('resize', onResize); io?.disconnect(); return; } cancelAnimationFrame(rw); rw = requestAnimationFrame(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; layout(); } }); };
   window.addEventListener('resize', onResize);
+  box.scrollLeft = 0;
   wireClose('pageX');
 }
 
@@ -1685,7 +1682,7 @@ async function route(keepScroll = false) {
   if (!keepScroll) (view === 'poem' && sheetEl ? sheetEl.querySelector('.psheet') : main).focus({ preventScroll: true });
 }
 // Site version, shown very small in the bottom-right corner, in the menu and in «درباره». Bump it with each release.
-export const VERSION = '1.0.9';
+export const VERSION = '1.0.10';
 {
   const v = document.createElement('div');
   v.className = 'site-ver'; v.setAttribute('aria-hidden', 'true');
