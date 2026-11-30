@@ -1337,7 +1337,7 @@ body.psheet-open .top-edge { height: calc(env(safe-area-inset-top, 0px) + var(--
 .tl-pic { position: relative; z-index: 1; flex: none; width: var(--d); height: var(--d); border-radius: 50%; overflow: hidden; background: #585e4a; }
 :root[data-theme="dark"] .tl-pic { background: #2f3526; }
 .tl-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.tl-txt { position: relative; z-index: 1; flex: 1; min-height: 0; overflow: hidden; writing-mode: vertical-rl; direction: ltr; display: flex; gap: 2px; padding: 8px 0 10px; line-height: 1.2; white-space: nowrap; }
+.tl-txt { position: relative; z-index: 1; flex: 1; min-height: 0; overflow: hidden; writing-mode: vertical-rl; direction: ltr; display: flex; align-items: center; gap: 9px; padding: 8px 0 10px; line-height: 1.2; white-space: nowrap; }
 .tl-txt b, .tl-txt small { direction: rtl; unicode-bidi: isolate; }
 .tl-txt b { font-weight: var(--fw-name); font-size: .84rem; }
 .tl-txt small { color: var(--muted); font-size: .7rem; }
