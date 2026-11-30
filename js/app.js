@@ -709,7 +709,7 @@ async function viewPoets() {
 // Too many lives overlap to fit a phone's width (up to 34 at once), so the lanes scroll sideways under the ruler.
 let timelineP = null;
 const TL_ORD = ['', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم', 'سیزدهم', 'چهاردهم', 'پانزدهم'];
-// Turning points of Iranian history beside the year ruler on the right (Navid 2026-11-30):
+// Turning points of Iranian history between the year ruler (right edge) and the poets, on the year lines (Navid 2026-11-30):
 // [lunar hijri year, title, Gregorian year]. Dynasty starts and the few events every reader knows.
 const TL_EVENTS = [
   [205, 'طاهریان', 821], [247, 'صفاریان، یعقوب لیث', 861], [261, 'سامانیان', 875], [322, 'آل بویه', 934],
@@ -734,7 +734,7 @@ async function viewTimeline() {
   const years = (p) => (!p.okB && !p.okD ? `حدود ${fa(p.b)}–${fa(p.d)}` : `${p.okB ? '' : 'حدود '}${fa(p.b)}–${p.okD ? '' : 'حدود '}${fa(p.d)}`);
   main.innerHTML = `${pageClose()}
     <div class="wrap tl-page fadein"><div class="page-title"><h1>گاه‌شمار سخنوران</h1><p id="tlSub"></p></div></div>
-    <div class="tl-x" id="tlX"><div class="tl-side"><div class="tl-ev" id="tlEv"></div><div class="tl-ruler" id="tlRuler"></div></div><div class="tl" id="tl">${poets.map((p) => {
+    <div class="tl-x" id="tlX"><div class="tl-side"><div class="tl-ruler" id="tlRuler"></div><div class="tl-ev" id="tlEv"></div></div><div class="tl" id="tl">${poets.map((p) => {
       const fog = !p.okB || !p.okD;
       return `<a class="tl-cap${fog ? ' fog' : ''}${onWall.has(p.slug) ? ' wall' : ''}" href="${esc(toHref(`#/c/${p.slug}`))}">`
         + `<span class="tl-pic"><img src="${esc(portrait(p.slug, dark))}" alt="" width="1024" height="1024" loading="lazy" decoding="async"></span>`
@@ -1701,7 +1701,7 @@ async function route(keepScroll = false) {
   if (!keepScroll) (view === 'poem' && sheetEl ? sheetEl.querySelector('.psheet') : main).focus({ preventScroll: true });
 }
 // Site version, shown very small in the bottom-right corner, in the menu and in «درباره». Bump it with each release.
-export const VERSION = '1.0.15';
+export const VERSION = '1.0.16';
 {
   const v = document.createElement('div');
   v.className = 'site-ver'; v.setAttribute('aria-hidden', 'true');
