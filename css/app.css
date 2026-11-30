@@ -1341,7 +1341,7 @@ body.psheet-open .top-edge { height: calc(env(safe-area-inset-top, 0px) + var(--
 .tl-txt small { color: var(--muted); font-size: .7rem; }
 /* Estimated years (Navid 2026-11-30): the capsule itself is blurred, its portrait and words stay sharp. */
 .tl-cap.fog, .tl-cap.fog:hover { background: none; }
-.tl-cap.fog::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgb(88 94 74 / .24); filter: blur(10px); }
+.tl-cap.fog::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgb(88 94 74 / .24); filter: blur(5px); }
 .tl-cap.fog:hover::before { background: rgb(88 94 74 / .32); }
 :root[data-theme="dark"] .tl-cap.fog::before { background: rgb(255 255 255 / .11); }
 :root[data-theme="dark"] .tl-cap.fog:hover::before { background: rgb(255 255 255 / .17); }
