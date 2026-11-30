@@ -719,12 +719,13 @@ async function viewTimeline() {
   const dark = settings.get().theme === 'dark';
   const poets = rows.map(([slug, nick, b, d, f]) => ({ slug, name: NAMES[slug] || nick, b, d, okB: !!(f & 1), okD: !!(f & 2) }));
   // «۷۲۶–۷۹۲»; an estimated year gets «حدود»; both estimated: one «حدود» for the pair.
+  const onWall = new Set(wallChoice()); // poets on the reader's home wall get a red ring (Navid 2026-11-30)
   const years = (p) => (!p.okB && !p.okD ? `حدود ${fa(p.b)}–${fa(p.d)}` : `${p.okB ? '' : 'حدود '}${fa(p.b)}–${p.okD ? '' : 'حدود '}${fa(p.d)}`);
   main.innerHTML = `${pageClose()}<button class="icon-btn page-dl tl-mode tip-l" id="tlMode"></button>
     <div class="wrap tl-page fadein"><div class="page-title"><h1>گاه‌شمار سخنوران</h1><p id="tlSub"></p></div></div>
     <div class="tl-x" id="tlX"><div class="tl-ruler" id="tlRuler"></div><div class="tl" id="tl">${poets.map((p) => {
       const fog = !p.okB || !p.okD;
-      return `<a class="tl-cap${fog ? ' fog' : ''}" href="${esc(toHref(`#/c/${p.slug}`))}">`
+      return `<a class="tl-cap${fog ? ' fog' : ''}${onWall.has(p.slug) ? ' wall' : ''}" href="${esc(toHref(`#/c/${p.slug}`))}">`
         + `<span class="tl-pic"><img src="${esc(portrait(p.slug, dark))}" alt="" width="1024" height="1024" loading="lazy" decoding="async"></span>`
         + `<span class="tl-txt"><b>${esc(p.name)}</b><small>${years(p)}</small></span></a>`;
     }).join('')}</div></div>`;
@@ -1696,7 +1697,7 @@ async function route(keepScroll = false) {
   if (!keepScroll) (view === 'poem' && sheetEl ? sheetEl.querySelector('.psheet') : main).focus({ preventScroll: true });
 }
 // Site version, shown very small in the bottom-right corner, in the menu and in «درباره». Bump it with each release.
-export const VERSION = '1.0.11';
+export const VERSION = '1.0.12';
 {
   const v = document.createElement('div');
   v.className = 'site-ver'; v.setAttribute('aria-hidden', 'true');
