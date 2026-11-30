@@ -1343,7 +1343,7 @@ body.psheet-open .top-edge { height: calc(env(safe-area-inset-top, 0px) + var(--
 .tl-txt small { color: var(--muted); font-size: .7rem; }
 /* Estimated years (Navid 2026-11-30): the capsule itself is blurred, its portrait and words stay sharp.
    Capsule colours are solid (full opacity, Navid): the old see-through tints mixed onto the page colour. */
-.tl-cap.fog, .tl-cap.fog:hover { background: none; }
+.tl-cap.fog, .tl-cap.fog:hover, :root[data-theme="dark"] .tl-cap.fog, :root[data-theme="dark"] .tl-cap.fog:hover { background: none; }
 .tl-cap.fog::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #e1dfd3; filter: blur(2.5px); }
 .tl-cap.fog:hover::before { background: #d6d4c8; }
 :root[data-theme="dark"] .tl-cap.fog::before { background: #282a23; }
