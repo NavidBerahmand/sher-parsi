@@ -220,7 +220,7 @@ document.addEventListener('keydown', (e) => {
 $('#mxX').addEventListener('click', () => setMenu(false));
 // An icon beside every menu item (Navid 2026-11-21): home, a person for poets, the library, a die for the random poem, an i for «درباره»; each in a black disc like the top buttons.
 {
-  const MX_ICON = { home: 'home', poets: 'person', saved: 'library', mxRandom: 'ifl', mxAbout: 'info_i' };
+  const MX_ICON = { home: 'home', poets: 'person', timeline: 'hourglass', saved: 'library', mxRandom: 'ifl', mxAbout: 'info_i' };
   document.querySelectorAll('#mxNav > a, #mxNav > button').forEach((el) => {
     const name = MX_ICON[el.dataset.nav || el.id];
     if (name) el.innerHTML = `<i class="mx-disc" aria-hidden="true">${ms(name, 'mx-ic')}</i><span>${el.innerHTML}</span>`;
@@ -1718,7 +1718,7 @@ async function route(keepScroll = false) {
   if (!keepScroll) (view === 'poem' && sheetEl ? sheetEl.querySelector('.psheet') : main).focus({ preventScroll: true });
 }
 // Site version, shown very small in the bottom-right corner, in the menu and in «درباره». Bump it with each release.
-export const VERSION = '1.0.13';
+export const VERSION = '1.0.14';
 {
   const v = document.createElement('div');
   v.className = 'site-ver'; v.setAttribute('aria-hidden', 'true');
