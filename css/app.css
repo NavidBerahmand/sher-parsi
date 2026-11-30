@@ -1330,10 +1330,10 @@ body.psheet-open .top-edge { height: calc(env(safe-area-inset-top, 0px) + var(--
 .tl-grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--muted); opacity: .1; pointer-events: none; }
 .tl-grid.h { opacity: .18; }
 .tl-grid.c { opacity: .32; }
-.tl-cap { position: absolute; display: flex; flex-direction: column; align-items: center; border-radius: calc(var(--d) / 2); background: rgb(88 94 74 / .24); color: var(--ink); text-decoration: none; }
-:root[data-theme="dark"] .tl-cap { background: rgb(255 255 255 / .11); }
-.tl-cap:hover { background: rgb(88 94 74 / .28); }
-:root[data-theme="dark"] .tl-cap:hover { background: rgb(255 255 255 / .13); }
+.tl-cap { position: absolute; display: flex; flex-direction: column; align-items: center; border-radius: calc(var(--d) / 2); background: #cfcec2; color: var(--ink); text-decoration: none; }
+:root[data-theme="dark"] .tl-cap { background: #33352f; }
+.tl-cap:hover { background: #c9c9bc; }
+:root[data-theme="dark"] .tl-cap:hover { background: #383a33; }
 .tl-pic { position: relative; z-index: 1; flex: none; width: var(--d); height: var(--d); border-radius: 50%; overflow: hidden; background: #585e4a; }
 :root[data-theme="dark"] .tl-pic { background: #2f3526; }
 .tl-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -1341,9 +1341,10 @@ body.psheet-open .top-edge { height: calc(env(safe-area-inset-top, 0px) + var(--
 .tl-txt b, .tl-txt small { direction: rtl; unicode-bidi: isolate; }
 .tl-txt b { font-weight: var(--fw-name); font-size: .84rem; }
 .tl-txt small { color: var(--muted); font-size: .7rem; }
-/* Estimated years (Navid 2026-11-30): the capsule itself is blurred, its portrait and words stay sharp. */
+/* Estimated years (Navid 2026-11-30): the capsule itself is blurred, its portrait and words stay sharp.
+   Capsule colours are solid (full opacity, Navid): the old see-through tints mixed onto the page colour. */
 .tl-cap.fog, .tl-cap.fog:hover { background: none; }
-.tl-cap.fog::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgb(88 94 74 / .13); filter: blur(2.5px); }
-.tl-cap.fog:hover::before { background: rgb(88 94 74 / .2); }
-:root[data-theme="dark"] .tl-cap.fog::before { background: rgb(255 255 255 / .06); }
-:root[data-theme="dark"] .tl-cap.fog:hover::before { background: rgb(255 255 255 / .1); }
+.tl-cap.fog::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: #e1dfd3; filter: blur(2.5px); }
+.tl-cap.fog:hover::before { background: #d6d4c8; }
+:root[data-theme="dark"] .tl-cap.fog::before { background: #282a23; }
+:root[data-theme="dark"] .tl-cap.fog:hover::before { background: #31332c; }
