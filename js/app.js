@@ -709,6 +709,18 @@ async function viewPoets() {
 // Too many lives overlap to fit a phone's width (up to 34 at once), so the lanes scroll sideways under the ruler.
 let timelineP = null;
 const TL_ORD = ['', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم', 'سیزدهم', 'چهاردهم', 'پانزدهم'];
+// Turning points of Iranian history on the left of the timeline, mirroring the year ruler (Navid 2026-11-30):
+// [lunar hijri year, title, Gregorian year]. Dynasty starts and the few events every reader knows.
+const TL_EVENTS = [
+  [205, 'طاهریان', 821], [247, 'صفاریان، یعقوب لیث', 861], [261, 'سامانیان', 875], [322, 'آل بویه', 934],
+  [388, 'سلطان محمود غزنوی', 998], [400, 'پایان سرایش شاهنامه', 1010], [431, 'سلجوقیان', 1040],
+  [485, 'کشته شدن نظام‌الملک', 1092], [590, 'خوارزمشاهیان', 1194], [616, 'حملهٔ مغول', 1219],
+  [656, 'سقوط بغداد، ایلخانان', 1258], [736, 'پایان ایلخانان', 1335], [771, 'تیمور', 1370],
+  [807, 'شاهرخ، هرات پایتخت', 1405], [907, 'صفویان، شاه اسماعیل', 1501], [932, 'گورکانیان هند', 1526],
+  [996, 'شاه عباس، اصفهان', 1588], [1135, 'سقوط اصفهان', 1722], [1148, 'نادرشاه', 1736],
+  [1163, 'کریم‌خان زند', 1750], [1210, 'قاجار', 1796], [1243, 'ترکمانچای', 1828],
+  [1264, 'ناصرالدین‌شاه', 1848], [1324, 'انقلاب مشروطه', 1906], [1344, 'پهلوی', 1925], [1399, 'انقلاب ۱۳۵۷', 1979],
+];
 async function viewTimeline() {
   loading();
   const seq = routeSeq;
@@ -728,8 +740,8 @@ async function viewTimeline() {
       return `<a class="tl-cap${fog ? ' fog' : ''}${onWall.has(p.slug) ? ' wall' : ''}" href="${esc(toHref(`#/c/${p.slug}`))}">`
         + `<span class="tl-pic"><img src="${esc(portrait(p.slug, dark))}" alt="" width="1024" height="1024" loading="lazy" decoding="async"></span>`
         + `<span class="tl-txt"><b>${esc(p.name)}</b><small>${years(p)}</small></span></a>`;
-    }).join('')}</div></div>`;
-  const box = $('#tlX'), tl = $('#tl'), ruler = $('#tlRuler'), btn = $('#tlMode'), els = [...tl.querySelectorAll('.tl-cap')];
+    }).join('')}</div><div class="tl-ev" id="tlEv"></div></div>`;
+  const box = $('#tlX'), tl = $('#tl'), ruler = $('#tlRuler'), evCol = $('#tlEv'), btn = $('#tlMode'), els = [...tl.querySelectorAll('.tl-cap')];
   const sync = () => {
     const tip = mode === 'true' ? 'جمع کردن سال‌های خالی' : 'فاصلهٔ واقعی سال‌ها';
     btn.innerHTML = ms(mode === 'true' ? 'unfold_less' : 'unfold_more');
@@ -757,7 +769,7 @@ async function viewTimeline() {
       };
     }
     // Lanes: each life takes the first lane that is free from its birth on; lane 0 is the middle one.
-    const room = box.clientWidth - ruler.offsetWidth;
+    const room = box.clientWidth - ruler.offsetWidth - evCol.offsetWidth;
     let free, spot;
     const pack = () => {
       free = []; spot = [];
@@ -781,7 +793,7 @@ async function viewTimeline() {
     els.forEach((el, i) => { const [k, t, h] = spot[i]; el.style.cssText = `--d:${D}px;top:${t}px;right:${off + order[k] * laneW}px;width:${D}px;height:${h}px`; });
     const h = Math.max(...free, yOf(y1)) + 40;
     tl.style.width = `${Math.max(room, lanesW + gap * 2)}px`;
-    tl.style.height = ruler.style.height = `${h}px`;
+    tl.style.height = ruler.style.height = evCol.style.height = `${h}px`;
     // The ruler: a line every 10 years with its year, longer and darker every 50, longest with the century every 100.
     // Small years drop out where packed mode squeezes them too close.
     let r = '';
@@ -797,6 +809,15 @@ async function viewTimeline() {
     let g = '';
     for (let y = y0; y <= y1; y += 10) g += `<i class="tl-grid${y % 100 === 0 ? ' c' : y % 50 === 0 ? ' h' : ''}" style="top:${yOf(y)}px"></i>`;
     tl.insertAdjacentHTML('afterbegin', g);
+    // Events: a dot on the year line, the title beside it; a label that would touch the one above moves down a little.
+    let e = '<span class="tl-evh" style="top:22px"><b>رویدادها</b></span>' + g, last = 40;
+    TL_EVENTS.forEach(([y, t, m]) => {
+      if (y < y0 || y > y1) return;
+      const at = yOf(y), lt = Math.max(at - 9, last + 6);
+      last = lt + 38;
+      e += `<i class="tl-dot" style="top:${at}px"></i><span style="top:${lt}px"><b>${esc(t)}</b><small>${fa(y)} ق · ${fa(m)} م</small></span>`;
+    });
+    evCol.innerHTML = e;
   };
   sync(); layout();
   btn.addEventListener('click', () => {
@@ -1697,7 +1718,7 @@ async function route(keepScroll = false) {
   if (!keepScroll) (view === 'poem' && sheetEl ? sheetEl.querySelector('.psheet') : main).focus({ preventScroll: true });
 }
 // Site version, shown very small in the bottom-right corner, in the menu and in «درباره». Bump it with each release.
-export const VERSION = '1.0.12';
+export const VERSION = '1.0.13';
 {
   const v = document.createElement('div');
   v.className = 'site-ver'; v.setAttribute('aria-hidden', 'true');
