@@ -700,6 +700,113 @@ async function viewPoets() {
   $('#q').addEventListener('input', (e) => draw(e.target.value));
 }
 
+// Navid's own timeline page (2026-11-30): sorayesh.com/timeline, linked from nowhere on the site.
+// Every poet on one vertical time axis, oldest at the top, placed at their birth year (lunar hijri, from
+// Ganjoor: data/timeline.json, tools/timeline.py). Two modes, switched by the disc beside the close button:
+// 'true' = one fixed number of pixels per year, so empty stretches of time stay empty;
+// 'packed' = the years in which no poet was born are squeezed out and the portraits sit close together.
+let timelineP = null;
+const TL_ORD = ['', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم', 'سیزدهم', 'چهاردهم', 'پانزدهم'];
+async function viewTimeline() {
+  loading();
+  const seq = routeSeq;
+  const rows = await (timelineP ||= fetch('data/timeline.json').then((r) => { if (!r.ok) throw new Error('timeline'); return r.json(); }).catch((e) => { timelineP = null; throw e; }));
+  if (seq !== routeSeq) return;
+  let mode = 'true';
+  try { if (localStorage.getItem('sp.tlMode') === 'packed') mode = 'packed'; } catch { /* storage blocked */ }
+  const dark = settings.get().theme === 'dark';
+  const yr = (y) => fa(y);
+  const poets = rows.map(([slug, nick, b, d, f]) => ({ slug, name: NAMES[slug] || nick, b, d, f }));
+  main.innerHTML = `${pageClose()}<button class="icon-btn page-dl tl-mode tip-l" id="tlMode"></button>
+    <div class="wrap tl-page fadein"><div class="page-title"><h1>گاه‌شمار سخنوران</h1><p id="tlSub"></p></div></div>
+    <div class="tl" id="tl"><svg class="tl-lines" id="tlLines" aria-hidden="true"></svg>${poets.map((p, i) => `<a class="tl-p" data-i="${i}" href="${esc(toHref(`#/c/${p.slug}`))}">`
+      + `<span class="tl-pic"><img src="${esc(portrait(p.slug, dark))}" alt="" width="1024" height="1024" loading="lazy" decoding="async"></span>`
+      + `<span class="tl-txt"><b>${esc(p.name)}</b><small>${yr(p.b)}–${yr(p.d)}</small></span></a>`).join('')}</div>`;
+  const tl = $('#tl'), svg = $('#tlLines'), btn = $('#tlMode'), els = [...tl.querySelectorAll('.tl-p')];
+  const sync = () => {
+    const tip = mode === 'true' ? 'جمع کردن سال‌های خالی' : 'فاصلهٔ واقعی سال‌ها';
+    btn.innerHTML = ms(mode === 'true' ? 'unfold_less' : 'unfold_more');
+    btn.setAttribute('aria-label', tip); btn.dataset.tip = tip;
+    $('#tlSub').textContent = `${fa(poets.length)} سخنور · سال‌ها هجری قمری · ${mode === 'true' ? 'فاصله‌ها به اندازهٔ سال‌ها' : 'سال‌های خالی جمع شده'}`;
+  };
+  const layout = () => {
+    const W = tl.clientWidth, wide = W >= 860;
+    const D = wide ? 60 : 46, H = D + 10, gapX = wide ? 22 : 12, side = 1; // one lane each side: a link never crosses a portrait
+    const ax = Math.round(W / 2), laneW = Math.min(380, Math.floor((ax - gapX - (wide ? 32 : 14)) / side));
+    const S = wide ? 10 : 9; // pixels per year in the true mode
+    const top = 64, y0 = poets[0].b - 10, c0 = Math.floor((poets[0].b - 1) / 100) * 100;
+    // Lanes: the nearest to the axis first, right side then left, so the portraits hug the line.
+    const lanes = [];
+    for (let k = 0; k < side; k++) for (const r of [1, 0]) lanes.push({ r, k, free: 0 });
+    const marks = []; // century labels on the axis: [y, text]; no portrait may sit on one
+    const at = new Array(poets.length);
+    const yOf = (y) => top + (y - y0) * S; // year → y on the axis, true mode
+    if (mode === 'true') {
+      marks.push([top - 30, c0]);
+      for (let c = c0 + 100; c <= poets[poets.length - 1].d; c += 100) marks.push([yOf(c), c]);
+    }
+    const markY = marks.map(([y]) => y);
+    // Packed: each poet tries to sit just under the one before (a little lower when years went by with nobody
+    // born), and every new century first gets a line of its own across all lanes.
+    let lastC = c0 - 100, prevT = top - 56, prevB = poets[0].b;
+    poets.forEach((p, i) => {
+      let want;
+      if (mode === 'true') want = yOf(p.b) - H / 2;
+      else {
+        const c = Math.floor((p.b - 1) / 100) * 100;
+        if (c > lastC) {
+          const my = i ? Math.max(...lanes.map((L) => L.free)) + 22 : top - 30;
+          marks.push([my, c]); markY.push(my);
+          lanes.forEach((L) => { L.free = my + 22; });
+          lastC = c;
+        }
+        want = prevT + Math.min((p.b - prevB) * 0.8, H / 2);
+      }
+      let best = null;
+      for (const L of lanes) {
+        let t = Math.max(want, L.free);
+        for (const m of markY) if (t < m + 16 && t + H > m - 16) t = m + 16;
+        if (!best || t < best.t - 0.5) best = { L, t };
+      }
+      best.L.free = best.t + H + 6;
+      prevT = best.t; prevB = p.b;
+      at[i] = { ...best, ay: mode === 'true' ? yOf(p.b) : best.t + H / 2 };
+    });
+    const h = Math.max(...lanes.map((L) => L.free), ...markY) + 60;
+    tl.style.height = `${h}px`;
+    svg.setAttribute('viewBox', `0 0 ${W} ${h}`); svg.setAttribute('width', W); svg.setAttribute('height', h);
+    let lines = `<line class="tl-axis" x1="${ax}" y1="0" x2="${ax}" y2="${h}"/>`;
+    if (mode === 'true') for (let c = c0 + 50; c < poets[poets.length - 1].d; c += 100) lines += `<line class="tl-tick" x1="${ax - 5}" y1="${yOf(c)}" x2="${ax + 5}" y2="${yOf(c)}"/>`;
+    els.forEach((el, i) => {
+      const { L, t, ay } = at[i];
+      const x = L.r ? ax + gapX + L.k * laneW : ax - gapX - (L.k + 1) * laneW;
+      el.className = `tl-p ${L.r ? 'r' : 'l'}`;
+      el.style.cssText = `--d:${D}px;top:${t}px;left:${x}px;width:${laneW - 6}px;height:${H}px`;
+      const px = L.r ? x : x + laneW - 6, py = t + H / 2;
+      lines += `<path class="tl-link" d="M${ax} ${ay}L${px} ${py}"/><circle class="tl-dot" cx="${ax}" cy="${ay}" r="2.5"/>`;
+    });
+    svg.innerHTML = lines;
+    tl.querySelectorAll('.tl-c').forEach((n) => n.remove());
+    tl.insertAdjacentHTML('beforeend', marks.map(([y, c]) => `<span class="tl-c" style="top:${y}px;left:${ax}px"><b>قرن ${TL_ORD[c / 100 + 1] || fa(c / 100 + 1)}</b><small>${fa(c)}</small></span>`).join(''));
+  };
+  sync(); layout();
+  btn.addEventListener('click', () => {
+    // Keep the poet nearest the middle of the screen where it was.
+    const mid = window.innerHeight / 2;
+    let el = null, dy = 1e9;
+    els.forEach((e) => { const r = e.getBoundingClientRect(); const d = Math.abs(r.top - mid); if (d < dy) { dy = d; el = e; } });
+    const before = el?.getBoundingClientRect().top;
+    mode = mode === 'true' ? 'packed' : 'true';
+    try { localStorage.setItem('sp.tlMode', mode); } catch { /* storage blocked */ }
+    sync(); layout();
+    if (el) window.scrollBy(0, el.getBoundingClientRect().top - before);
+  });
+  let rw = 0, lastW = tl.clientWidth;
+  const onResize = () => { if (!tl.isConnected) { window.removeEventListener('resize', onResize); return; } cancelAnimationFrame(rw); rw = requestAnimationFrame(() => { if (tl.clientWidth !== lastW) { lastW = tl.clientWidth; layout(); } }); };
+  window.addEventListener('resize', onResize);
+  wireClose('pageX');
+}
+
 // Whole-poet download for offline reading, beside the close button on the poet's page.
 const poetSaving = new Map(); // slug -> { f: progress 0..1, b: bytes }
 // Offline state (Navid 2026-11-19): an empty cloud = not downloaded; a filled cloud with a tick = downloaded.
@@ -1551,7 +1658,7 @@ async function route(keepScroll = false) {
   const listBefore = main.dataset.cat;
   current.view = view; current.path = path;
   // The browser tab names the page; a poem's own title is set when it opens.
-  if (view !== 'poem') setTitle({ poets: 'همه سخنوران', saved: 'کتابخانهٔ من', search: 'جست‌وجو', fal: 'فال حافظ' }[view] || '');
+  if (view !== 'poem') setTitle({ poets: 'همه سخنوران', saved: 'کتابخانهٔ من', search: 'جست‌وجو', fal: 'فال حافظ', timeline: 'گاه‌شمار سخنوران' }[view] || '');
   const navKey = { home: 'home', poets: 'poets', cat: 'poets', fal: 'fal', saved: 'saved', poem: falNext === path ? 'fal' : '' }[view];
   document.querySelectorAll('.mx-nav a').forEach((a) => (a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (view !== 'poem') closePoemSheet(true);
@@ -1563,6 +1670,7 @@ async function route(keepScroll = false) {
     else if (view === 'poets') await viewPoets();
     else if (view === 'search') viewSearch();
     else if (view === 'fal') viewFal();
+    else if (view === 'timeline') await viewTimeline();
     else if (view === 'saved') viewSaved();
     else if (view === 'cat' && path) await viewCat(path);
     else if (view === 'poem' && path) await viewPoem(path, { fal: falNext === path });
@@ -1577,7 +1685,7 @@ async function route(keepScroll = false) {
   if (!keepScroll) (view === 'poem' && sheetEl ? sheetEl.querySelector('.psheet') : main).focus({ preventScroll: true });
 }
 // Site version, shown very small in the bottom-right corner, in the menu and in «درباره». Bump it with each release.
-export const VERSION = '1.0.7';
+export const VERSION = '1.0.9';
 {
   const v = document.createElement('div');
   v.className = 'site-ver'; v.setAttribute('aria-hidden', 'true');
