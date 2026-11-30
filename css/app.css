@@ -1319,18 +1319,20 @@ body.psheet-open .top-edge { height: calc(env(safe-area-inset-top, 0px) + var(--
 .tl-mode svg { fill: currentColor; stroke: none; }
 .tl-page .page-title { text-align: center; padding-bottom: 14px; }
 .tl-x { display: flex; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; padding-bottom: 40px; }
-.tl-ruler { position: sticky; right: 0; z-index: 3; flex: none; width: 96px; background: var(--bg); }
-/* The ruler's lines are the page's year lines carried on (Navid 2026-11-30): same colour and weight, no edge between. */
-.tl-ruler i { position: absolute; left: 0; width: 20px; height: 1px; background: var(--muted); opacity: .1; }
+.tl-ruler { position: sticky; right: 0; z-index: 3; flex: none; width: 88px; background: var(--bg); }
+/* The ruler (Navid 2026-11-30): the page's year lines run on into short ticks, every label starts on one column
+   just past them, one type size for years, the century a step larger with its name under it. Nothing is clipped. */
+.tl-ruler i { position: absolute; left: 0; width: 14px; height: 1px; background: var(--muted); opacity: .1; }
 .tl-ruler i.h { opacity: .18; }
-.tl-ruler i.c { width: 32px; height: 2px; background: var(--ink); opacity: .45; transform: translateY(-.5px); }
-.tl-ruler span { position: absolute; right: 8px; left: 24px; transform: translateY(-50%); display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; white-space: nowrap; pointer-events: none; }
-.tl-ruler span b { font-weight: var(--fw-meta); font-size: .7rem; color: var(--muted); font-feature-settings: "tnum"; }
-.tl-ruler span.h b { font-size: .8rem; color: var(--ink-soft, var(--ink)); }
-.tl-ruler span.c { left: 36px; right: 4px; align-items: flex-end; padding: 3px 0; }
-.tl-ruler span.c b { font-weight: var(--fw-title); font-size: 1.05rem; color: var(--ink); }
-.tl-ruler span.c small { font-size: .68rem; color: var(--muted); margin-top: 1px; }
-.tl-unit { position: absolute; top: 0; left: 4px; right: 6px; display: block; padding: 4px 0; text-align: center; font-size: .68rem; line-height: 1.3; color: var(--ink); font-weight: var(--fw-name); }
+.tl-ruler i.c { height: 2px; background: var(--ink); opacity: .45; transform: translateY(-.5px); }
+.tl-ruler span { position: absolute; left: 20px; transform: translateY(-50%); direction: ltr; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; white-space: nowrap; pointer-events: none; }
+.tl-ruler span > * { direction: rtl; unicode-bidi: isolate; }
+.tl-ruler span b { font-weight: var(--fw-meta); font-size: .74rem; color: var(--muted); }
+.tl-ruler span.h b { color: var(--ink-soft, var(--ink)); }
+.tl-ruler span.c b { font-weight: var(--fw-title); font-size: .92rem; color: var(--ink); }
+.tl-ruler span.c small { font-size: .66rem; color: var(--muted); }
+.tl-ruler .tl-unit { top: 22px; transform: none; }
+.tl-ruler .tl-unit b { font-size: .66rem; color: var(--muted); }
 .tl { position: relative; flex: none; min-width: calc(100% - 64px); }
 .tl-grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--muted); opacity: .1; pointer-events: none; }
 .tl-grid.h { opacity: .18; }
