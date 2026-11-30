@@ -703,7 +703,7 @@ async function viewPoets() {
 // Navid's own timeline page (2026-11-30): sorayesh.com/timeline, linked from nowhere on the site.
 // Every poet's life is a capsule from birth (top, with the portrait) to death, in lanes side by side, oldest at
 // the top; a ruler on the right marks every 10 years (lunar hijri, from Ganjoor: data/timeline.json,
-// tools/timeline.py). Lives whose years are only estimates sit in a slowly drifting fog and read «حدود …».
+// tools/timeline.py). Lives whose years are only estimates have a blurred capsule (Navid: no fog) and read «حدود …».
 // Two modes, switched by the disc beside the close button: 'true' = one fixed number of pixels per year;
 // 'packed' = long stretches in which nobody was born or died are squeezed (the ruler shows where).
 // Too many lives overlap to fit a phone's width (up to 34 at once), so the lanes scroll sideways under the ruler.
@@ -724,8 +724,7 @@ async function viewTimeline() {
     <div class="wrap tl-page fadein"><div class="page-title"><h1>گاه‌شمار سخنوران</h1><p id="tlSub"></p></div></div>
     <div class="tl-x" id="tlX"><div class="tl-ruler" id="tlRuler"></div><div class="tl" id="tl">${poets.map((p) => {
       const fog = !p.okB || !p.okD;
-      return `<a class="tl-cap${fog ? ' fog' : ''}${p.okB ? '' : ' fog-b'}${p.okD ? '' : ' fog-d'}" href="${esc(toHref(`#/c/${p.slug}`))}">`
-        + (fog ? '<span class="tl-fog" aria-hidden="true"><i></i><i></i><i></i></span>' : '')
+      return `<a class="tl-cap${fog ? ' fog' : ''}" href="${esc(toHref(`#/c/${p.slug}`))}">`
         + `<span class="tl-pic"><img src="${esc(portrait(p.slug, dark))}" alt="" width="1024" height="1024" loading="lazy" decoding="async"></span>`
         + `<span class="tl-txt"><b>${esc(p.name)}</b><small>${years(p)}</small></span></a>`;
     }).join('')}</div></div>`;
@@ -782,9 +781,6 @@ async function viewTimeline() {
     tl.insertAdjacentHTML('afterbegin', g);
   };
   sync(); layout();
-  // The fog drifts only while it is on screen.
-  const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('live', e.isIntersecting)), { rootMargin: '200px' }) : null;
-  els.forEach((el) => { if (el.classList.contains('fog')) { if (io) io.observe(el); else el.classList.add('live'); } });
   btn.addEventListener('click', () => {
     // Keep the year in the middle of the screen where it was.
     const mid = window.innerHeight / 2, tTop = tl.getBoundingClientRect().top;
@@ -798,7 +794,7 @@ async function viewTimeline() {
     window.scrollTo(0, window.scrollY + tTop + yOf(yr) - mid);
   });
   let rw = 0, lastW = window.innerWidth;
-  const onResize = () => { if (!tl.isConnected) { window.removeEventListener('resize', onResize); io?.disconnect(); return; } cancelAnimationFrame(rw); rw = requestAnimationFrame(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; layout(); } }); };
+  const onResize = () => { if (!tl.isConnected) { window.removeEventListener('resize', onResize); return; } cancelAnimationFrame(rw); rw = requestAnimationFrame(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; layout(); } }); };
   window.addEventListener('resize', onResize);
   box.scrollLeft = 0;
   wireClose('pageX');

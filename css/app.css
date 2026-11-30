@@ -1339,18 +1339,9 @@ body.psheet-open .top-edge { height: calc(env(safe-area-inset-top, 0px) + var(--
 .tl-txt b, .tl-txt small { direction: rtl; unicode-bidi: isolate; }
 .tl-txt b { font-weight: var(--fw-name); font-size: .84rem; }
 .tl-txt small { color: var(--muted); font-size: .7rem; }
-/* Estimated years: a soft fog around the capsule, drifting while on screen; thicker at an estimated end. */
-.tl-cap.fog { background: rgb(88 94 74 / .07); }
-:root[data-theme="dark"] .tl-cap.fog { background: rgb(255 255 255 / .04); }
-.tl-fog { position: absolute; inset: -14px -12px; pointer-events: none; overflow: visible; }
-.tl-fog i { position: absolute; left: -30%; right: -30%; height: 42%; border-radius: 50%; background: radial-gradient(closest-side, rgb(120 126 104 / .22), rgb(120 126 104 / 0)); opacity: .55; }
-:root[data-theme="dark"] .tl-fog i { background: radial-gradient(closest-side, rgb(220 224 205 / .14), rgb(220 224 205 / 0)); }
-.tl-fog i:nth-child(1) { top: -6%; }
-.tl-fog i:nth-child(2) { top: 30%; opacity: .3; }
-.tl-fog i:nth-child(3) { bottom: -6%; }
-.tl-cap:not(.fog-b) .tl-fog i:nth-child(1), .tl-cap:not(.fog-d) .tl-fog i:nth-child(3) { opacity: .12; }
-.tl-cap.live .tl-fog i:nth-child(1) { animation: tlFog 9s ease-in-out infinite alternate; }
-.tl-cap.live .tl-fog i:nth-child(2) { animation: tlFog 13s ease-in-out -4s infinite alternate-reverse; }
-.tl-cap.live .tl-fog i:nth-child(3) { animation: tlFog 11s ease-in-out -7s infinite alternate; }
-@keyframes tlFog { from { transform: translate(-14px, -6px) scale(.9); } to { transform: translate(14px, 8px) scale(1.12); } }
-@media (prefers-reduced-motion: reduce) { .tl-cap.live .tl-fog i { animation: none !important; } }
+/* Estimated years (Navid 2026-11-30): the capsule itself is blurred, its portrait and words stay sharp. */
+.tl-cap.fog, .tl-cap.fog:hover { background: none; }
+.tl-cap.fog::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: rgb(88 94 74 / .24); filter: blur(10px); }
+.tl-cap.fog:hover::before { background: rgb(88 94 74 / .32); }
+:root[data-theme="dark"] .tl-cap.fog::before { background: rgb(255 255 255 / .11); }
+:root[data-theme="dark"] .tl-cap.fog:hover::before { background: rgb(255 255 255 / .17); }
