@@ -1327,7 +1327,9 @@ body.psheet-open .top-edge { height: calc(env(safe-area-inset-top, 0px) + var(--
 .tl-ruler b { font-weight: var(--fw-name); font-size: .86rem; color: var(--ink); }
 .tl-ruler small { font-size: .66rem; color: var(--muted); }
 .tl { position: relative; flex: none; min-width: calc(100% - 64px); }
-.tl-grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--line); pointer-events: none; }
+.tl-grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--muted); opacity: .1; pointer-events: none; }
+.tl-grid.h { opacity: .18; }
+.tl-grid.c { opacity: .32; }
 .tl-cap { position: absolute; display: flex; flex-direction: column; align-items: center; border-radius: calc(var(--d) / 2); background: rgb(88 94 74 / .24); color: var(--ink); text-decoration: none; }
 :root[data-theme="dark"] .tl-cap { background: rgb(255 255 255 / .11); }
 .tl-cap:hover { background: rgb(88 94 74 / .28); }

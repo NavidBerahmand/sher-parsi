@@ -774,10 +774,10 @@ async function viewTimeline() {
       if (c) r += `<span style="top:${yOf(y)}px"><b>${fa(y)}</b><small>قرن ${TL_ORD[y / 100 + 1] || fa(y / 100 + 1)}</small></span>`;
     }
     ruler.innerHTML = r;
-    // A hairline across the lanes at every century.
+    // Every ruler line runs on under the lanes across the whole page (Navid 2026-11-30).
     tl.querySelectorAll('.tl-grid').forEach((n) => n.remove());
     let g = '';
-    for (let y = Math.ceil(y0 / 100) * 100; y <= y1; y += 100) g += `<i class="tl-grid" style="top:${yOf(y)}px"></i>`;
+    for (let y = y0; y <= y1; y += 10) g += `<i class="tl-grid${y % 100 === 0 ? ' c' : y % 50 === 0 ? ' h' : ''}" style="top:${yOf(y)}px"></i>`;
     tl.insertAdjacentHTML('afterbegin', g);
   };
   sync(); layout();
