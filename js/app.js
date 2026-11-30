@@ -718,12 +718,8 @@ async function viewTimeline() {
   try { if (localStorage.getItem('sp.tlMode') === 'packed') mode = 'packed'; } catch { /* storage blocked */ }
   const dark = settings.get().theme === 'dark';
   const poets = rows.map(([slug, nick, b, d, f]) => ({ slug, name: NAMES[slug] || nick, b, d, okB: !!(f & 1), okD: !!(f & 2) }));
-  // «۷۲۶–۷۹۲»; an estimated year gets «حدود». With no confirmed year at all, Ganjoor's numbers are only
-  // placeholders (e.g. 301–351 for «4th century»), so the capsule shows Ganjoor's century instead (Navid 2026-11-30).
-  const centOf = new Map();
-  CENTURIES.forEach(([title, slugs]) => slugs.forEach((sl) => centOf.set(sl, title)));
-  const years = (p) => (!p.okB && !p.okD ? (centOf.get(p.slug) || `قرن ${TL_ORD[Math.floor((p.d - 1) / 100) + 1]}`)
-    : `${p.okB ? '' : 'حدود '}${fa(p.b)}–${p.okD ? '' : 'حدود '}${fa(p.d)}`);
+  // «۷۲۶–۷۹۲»; an estimated year gets «حدود»; both estimated: one «حدود» for the pair.
+  const years = (p) => (!p.okB && !p.okD ? `حدود ${fa(p.b)}–${fa(p.d)}` : `${p.okB ? '' : 'حدود '}${fa(p.b)}–${p.okD ? '' : 'حدود '}${fa(p.d)}`);
   main.innerHTML = `${pageClose()}<button class="icon-btn page-dl tl-mode tip-l" id="tlMode"></button>
     <div class="wrap tl-page fadein"><div class="page-title"><h1>گاه‌شمار سخنوران</h1><p id="tlSub"></p></div></div>
     <div class="tl-x" id="tlX"><div class="tl-ruler" id="tlRuler"></div><div class="tl" id="tl">${poets.map((p) => {
