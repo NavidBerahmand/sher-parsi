@@ -220,7 +220,7 @@ document.addEventListener('keydown', (e) => {
 $('#mxX').addEventListener('click', () => setMenu(false));
 // An icon beside every menu item (Navid 2026-11-21): home, a person for poets, the library, a die for the random poem, an i for «درباره»; each in a black disc like the top buttons.
 {
-  const MX_ICON = { home: 'home', poets: 'person', saved: 'library', mxRandom: 'ifl', mxAbout: 'info_i' };
+  const MX_ICON = { home: 'home', poets: 'person', timeline: 'hourglass', saved: 'library', mxRandom: 'ifl', mxAbout: 'info_i' };
   document.querySelectorAll('#mxNav > a, #mxNav > button').forEach((el) => {
     const name = MX_ICON[el.dataset.nav || el.id];
     if (name) el.innerHTML = `<i class="mx-disc" aria-hidden="true">${ms(name, 'mx-ic')}</i><span>${el.innerHTML}</span>`;
@@ -698,6 +698,129 @@ async function viewPoets() {
   draw();
   wireClose('pageX');
   $('#q').addEventListener('input', (e) => draw(e.target.value));
+}
+
+// Navid's own timeline page (2026-11-30): sorayesh.com/timeline, linked from nowhere on the site.
+// Every poet's life is a capsule from birth (top, with the portrait) to death, in lanes side by side, oldest at
+// the top; a ruler on the right marks every 10 years (lunar hijri, from Ganjoor: data/timeline.json,
+// tools/timeline.py). Lives whose years are only estimates have a blurred capsule (Navid: no fog) and read «حدود …».
+// Two modes, switched by the disc beside the close button: 'true' = one fixed number of pixels per year;
+// 'packed' = long stretches in which nobody was born or died are squeezed (the ruler shows where).
+// Too many lives overlap to fit a phone's width (up to 34 at once), so the lanes scroll sideways under the ruler.
+let timelineP = null;
+const TL_ORD = ['', 'اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم', 'سیزدهم', 'چهاردهم', 'پانزدهم'];
+// Turning points of Iranian history between the year ruler (right edge) and the poets, on the year lines (Navid 2026-11-30):
+// [lunar hijri year, title, Gregorian year]. Dynasty starts and the few events every reader knows.
+const TL_EVENTS = [
+  [205, 'طاهریان', 821], [247, 'صفاریان، یعقوب لیث', 861], [261, 'سامانیان', 875], [322, 'آل بویه', 934],
+  [388, 'سلطان محمود غزنوی', 998], [400, 'پایان سرایش شاهنامه', 1010], [431, 'سلجوقیان', 1040],
+  [485, 'کشته شدن نظام‌الملک', 1092], [590, 'خوارزمشاهیان', 1194], [616, 'حملهٔ مغول', 1219],
+  [656, 'سقوط بغداد، ایلخانان', 1258], [736, 'پایان ایلخانان', 1335], [771, 'تیمور', 1370],
+  [807, 'شاهرخ، هرات پایتخت', 1405], [907, 'صفویان، شاه اسماعیل', 1501], [932, 'گورکانیان هند', 1526],
+  [996, 'شاه عباس، اصفهان', 1588], [1135, 'سقوط اصفهان', 1722], [1148, 'نادرشاه', 1736],
+  [1163, 'کریم‌خان زند', 1750], [1210, 'قاجار', 1796], [1243, 'ترکمانچای', 1828],
+  [1264, 'ناصرالدین‌شاه', 1848], [1324, 'انقلاب مشروطه', 1906], [1344, 'پهلوی', 1925], [1399, 'انقلاب ۱۳۵۷', 1979],
+];
+async function viewTimeline() {
+  loading();
+  const seq = routeSeq;
+  const rows = await (timelineP ||= fetch('data/timeline.json').then((r) => { if (!r.ok) throw new Error('timeline'); return r.json(); }).catch((e) => { timelineP = null; throw e; }));
+  if (seq !== routeSeq) return;
+  const mode = 'true'; // the «collapse empty years» button was removed (Navid 2026-11-30); years keep their true spacing
+  const dark = settings.get().theme === 'dark';
+  const poets = rows.map(([slug, nick, b, d, f]) => ({ slug, name: NAMES[slug] || nick, b, d, okB: !!(f & 1), okD: !!(f & 2) }));
+  // «۷۲۶–۷۹۲»; an estimated year gets «حدود»; both estimated: one «حدود» for the pair.
+  const onWall = new Set(wallChoice()); // poets on the reader's home wall get a red ring (Navid 2026-11-30)
+  const years = (p) => (!p.okB && !p.okD ? `حدود ${fa(p.b)}–${fa(p.d)}` : `${p.okB ? '' : 'حدود '}${fa(p.b)}–${p.okD ? '' : 'حدود '}${fa(p.d)}`);
+  main.innerHTML = `${pageClose()}
+    <div class="wrap tl-page fadein"><div class="page-title"><h1>گاه‌شمار سخنوران</h1><p id="tlSub"></p></div></div>
+    <div class="tl-x" id="tlX"><div class="tl-side"><div class="tl-ruler" id="tlRuler"></div><div class="tl-ev" id="tlEv"></div></div><div class="tl" id="tl">${poets.map((p) => {
+      const fog = !p.okB || !p.okD;
+      return `<a class="tl-cap${fog ? ' fog' : ''}${onWall.has(p.slug) ? ' wall' : ''}" href="${esc(toHref(`#/c/${p.slug}`))}">`
+        + `<span class="tl-pic"><img src="${esc(portrait(p.slug, dark))}" alt="" width="1024" height="1024" loading="lazy" decoding="async"></span>`
+        + `<span class="tl-txt"><b>${esc(p.name)}</b><small>${years(p)}</small></span></a>`;
+    }).join('')}</div></div>`;
+  const box = $('#tlX'), tl = $('#tl'), ruler = $('#tlRuler'), evCol = $('#tlEv'), els = [...tl.querySelectorAll('.tl-cap')];
+  const sync = () => { $('#tlSub').textContent = `${fa(poets.length)} سخنور · سال‌ها هجری قمری`; };
+
+  let yOf; // year → y
+  const layout = () => {
+    const wide = window.innerWidth >= 860;
+    const gap = 6, S = wide ? 9 : 8, top = 72; // room above the first year for the unit, «سال هجری قمری»
+    let D = 40;
+    const y0 = Math.floor(poets[0].b / 10) * 10 - 10, y1 = Math.ceil(Math.max(...poets.map((p) => p.d)) / 10) * 10 + 10;
+    if (mode === 'true') yOf = (y) => top + (y - y0) * S;
+    else {
+      // Packed: between two neighbouring births or deaths the first 6 years keep their true height, the rest shrink to a sixth.
+      const ev = [...new Set([y0, y1, ...poets.flatMap((p) => [p.b, p.d])])].sort((a, b) => a - b);
+      const ys = [top];
+      for (let i = 1; i < ev.length; i++) { const g = ev[i] - ev[i - 1]; ys.push(ys[i - 1] + S * (Math.min(g, 6) + Math.max(0, g - 6) / 6)); }
+      yOf = (y) => {
+        let lo = 0, hi = ev.length - 1;
+        if (y <= ev[0]) return ys[0];
+        if (y >= ev[hi]) return ys[hi];
+        while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ev[m] <= y) lo = m; else hi = m; }
+        return ys[lo] + (ys[hi] - ys[lo]) * (y - ev[lo]) / (ev[hi] - ev[lo]);
+      };
+    }
+    // Lanes: each life takes the first lane that is free from its birth on; lane 0 is the middle one.
+    const room = box.clientWidth - ruler.offsetWidth - evCol.offsetWidth; // years and events share one sticky column on the right (Navid 2026-11-30)
+    let free, spot;
+    const pack = () => {
+      free = []; spot = [];
+      const minH = D + 150;
+      poets.forEach((p, i) => {
+        const t = yOf(p.b) - D / 2, h = Math.max(yOf(p.d) - t, minH);
+        let k = free.findIndex((f) => f <= t);
+        if (k < 0) { k = free.length; free.push(0); }
+        free[k] = t + h + 8;
+        spot[i] = [k, t, h];
+      });
+    };
+    pack();
+    // On a wide screen the capsules narrow (down to 30px) so that every lane fits without sideways scrolling.
+    if (wide && free.length * (D + gap) + gap > room) { D = Math.max(30, Math.floor((room - gap) / free.length) - gap); pack(); }
+    const laneW = D + gap, n = free.length;
+    // The lanes fill from the middle outwards, so the whole timeline is centred on the page (Navid 2026-11-30).
+    const order = [...Array(n).keys()].sort((a, b) => Math.abs(a - (n - 1) / 2) - Math.abs(b - (n - 1) / 2) || b - a);
+    const lanesW = n * laneW + gap;
+    const off = Math.max(gap, (room - lanesW) / 2 + gap);
+    els.forEach((el, i) => { const [k, t, h] = spot[i]; el.style.cssText = `--d:${D}px;top:${t}px;right:${off + order[k] * laneW}px;width:${D}px;height:${h}px`; });
+    const h = Math.max(...free, yOf(y1)) + 40;
+    tl.style.width = `${Math.max(room, lanesW + gap * 2)}px`;
+    tl.style.height = ruler.style.height = evCol.style.height = `${h}px`;
+    // The ruler: a line every 10 years with its year, longer and darker every 50, longest with the century every 100.
+    // Small years drop out where packed mode squeezes them too close.
+    let r = '';
+    for (let y = y0; y <= y1; y += 10) {
+      const c = y % 100 === 0, half = y % 50 === 0, at = yOf(y), room10 = Math.min(yOf(y + 10) - at, at - yOf(y - 10));
+      r += `<i class="${c ? 'c' : half ? 'h' : ''}" style="top:${at}px"></i>`;
+      if (c) r += `<span class="c" style="top:${at}px"><b>${fa(y)}</b><small>قرن ${TL_ORD[y / 100 + 1] || fa(y / 100 + 1)}</small></span>`;
+      else if (room10 >= (half ? 22 : 30)) r += `<span class="${half ? 'h' : ''}" style="top:${at}px"><b>${fa(y)}</b></span>`;
+    }
+    ruler.innerHTML = '<span class="tl-unit"><b>سال</b><b>هجری قمری</b></span>' + r;
+    // Every ruler line runs on under the lanes across the whole page (Navid 2026-11-30).
+    tl.querySelectorAll('.tl-grid').forEach((n) => n.remove());
+    let g = '';
+    for (let y = y0; y <= y1; y += 10) g += `<i class="tl-grid${y % 100 === 0 ? ' c' : y % 50 === 0 ? ' h' : ''}" style="top:${yOf(y)}px"></i>`;
+    tl.insertAdjacentHTML('afterbegin', g);
+    // Events: a dot on the year line, the title beside it; a label that would touch the one above moves down a little.
+    let e = '<span class="tl-evh" style="top:22px"><b>رویدادها</b></span>' + g, last = 40;
+    TL_EVENTS.forEach(([y, t, m]) => {
+      if (y < y0 || y > y1) return;
+      const at = yOf(y), lt = Math.max(at - 9, last + 6);
+      last = lt + 22;
+      e += `<i class="tl-dot" style="top:${at}px"></i><span style="top:${lt}px"><b>${esc(t)}</b></span>`;
+    });
+    evCol.innerHTML = e;
+  };
+  sync(); layout();
+  let rw = 0, lastW = window.innerWidth;
+  const onResize = () => { if (!tl.isConnected) { window.removeEventListener('resize', onResize); return; } cancelAnimationFrame(rw); rw = requestAnimationFrame(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; layout(); } }); };
+  window.addEventListener('resize', onResize);
+  // Narrow screens scroll sideways: start with the middle of the timeline in view.
+  box.scrollLeft = -(box.scrollWidth - box.clientWidth) / 2;
+  wireClose('pageX');
 }
 
 // Whole-poet download for offline reading, beside the close button on the poet's page.
@@ -1551,7 +1674,7 @@ async function route(keepScroll = false) {
   const listBefore = main.dataset.cat;
   current.view = view; current.path = path;
   // The browser tab names the page; a poem's own title is set when it opens.
-  if (view !== 'poem') setTitle({ poets: 'همه سخنوران', saved: 'کتابخانهٔ من', search: 'جست‌وجو', fal: 'فال حافظ' }[view] || '');
+  if (view !== 'poem') setTitle({ poets: 'همه سخنوران', saved: 'کتابخانهٔ من', search: 'جست‌وجو', fal: 'فال حافظ', timeline: 'گاه‌شمار سخنوران' }[view] || '');
   const navKey = { home: 'home', poets: 'poets', cat: 'poets', fal: 'fal', saved: 'saved', poem: falNext === path ? 'fal' : '' }[view];
   document.querySelectorAll('.mx-nav a').forEach((a) => (a.dataset.nav === navKey ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
   if (view !== 'poem') closePoemSheet(true);
@@ -1563,6 +1686,7 @@ async function route(keepScroll = false) {
     else if (view === 'poets') await viewPoets();
     else if (view === 'search') viewSearch();
     else if (view === 'fal') viewFal();
+    else if (view === 'timeline') await viewTimeline();
     else if (view === 'saved') viewSaved();
     else if (view === 'cat' && path) await viewCat(path);
     else if (view === 'poem' && path) await viewPoem(path, { fal: falNext === path });
@@ -1577,7 +1701,7 @@ async function route(keepScroll = false) {
   if (!keepScroll) (view === 'poem' && sheetEl ? sheetEl.querySelector('.psheet') : main).focus({ preventScroll: true });
 }
 // Site version, shown very small in the bottom-right corner, in the menu and in «درباره». Bump it with each release.
-export const VERSION = '1.0.8';
+export const VERSION = '1.0.17';
 {
   const v = document.createElement('div');
   v.className = 'site-ver'; v.setAttribute('aria-hidden', 'true');
