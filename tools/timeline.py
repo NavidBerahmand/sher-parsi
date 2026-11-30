@@ -8,6 +8,12 @@ flags: 1 = birth year certain, 2 = death year certain. Reads the poet files of b
 import glob, json, os
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Hand-checked years (tools/timeline_fixes.tsv) win over Ganjoor's, whose flags leave even Rumi and Bahar «approximate».
+FIX = {}
+for line in open(f'{HERE}/tools/timeline_fixes.tsv', encoding='utf-8'):
+    if line.strip() and not line.startswith('#'):
+        s, b, bs, d, ds = line.split('\t')[:5]
+        FIX[s] = (int(b), bs.strip() == '1', int(d), ds.strip() == '1')
 rows = []
 for f in glob.glob(f'{HERE}/data/p/*.json') + glob.glob(f'{HERE}/../sher-parsi-data/data/p/*.json'):
     p = json.load(open(f, encoding='utf-8'))
@@ -17,7 +23,10 @@ for f in glob.glob(f'{HERE}/data/p/*.json') + glob.glob(f'{HERE}/../sher-parsi-d
     if d < b:  # a slip in Ganjoor's data (saeeda: born 1105, died 1077): keep the span, call both years approximate
         b, d = d, b
         p['ValidBirthDate'] = p['ValidDeathDate'] = False
-    rows.append([os.path.basename(f)[:-5], p.get('Nickname') or p.get('Name'), b, d,
+    slug = os.path.basename(f)[:-5]
+    if slug in FIX:
+        b, p['ValidBirthDate'], d, p['ValidDeathDate'] = FIX[slug]
+    rows.append([slug, p.get('Nickname') or p.get('Name'), b, d,
                  (1 if p.get('ValidBirthDate') else 0) | (2 if p.get('ValidDeathDate') else 0)])
 rows.sort(key=lambda r: (r[2], r[3], r[0]))
 with open(f'{HERE}/data/timeline.json', 'w', encoding='utf-8') as o:
