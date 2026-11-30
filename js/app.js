@@ -790,7 +790,7 @@ async function viewTimeline() {
       if (c) r += `<span class="c" style="top:${at}px"><b>${fa(y)}</b><small>قرن ${TL_ORD[y / 100 + 1] || fa(y / 100 + 1)}</small></span>`;
       else if (room10 >= (half ? 22 : 30)) r += `<span class="${half ? 'h' : ''}" style="top:${at}px"><b>${fa(y)}</b></span>`;
     }
-    ruler.innerHTML = '<span class="tl-unit">سال<br>هجری قمری</span>' + r;
+    ruler.innerHTML = '<span class="tl-unit"><b>سال</b><b>هجری قمری</b></span>' + r;
     // Every ruler line runs on under the lanes across the whole page (Navid 2026-11-30).
     tl.querySelectorAll('.tl-grid').forEach((n) => n.remove());
     let g = '';
@@ -1696,7 +1696,7 @@ async function route(keepScroll = false) {
   if (!keepScroll) (view === 'poem' && sheetEl ? sheetEl.querySelector('.psheet') : main).focus({ preventScroll: true });
 }
 // Site version, shown very small in the bottom-right corner, in the menu and in «درباره». Bump it with each release.
-export const VERSION = '1.0.10';
+export const VERSION = '1.0.11';
 {
   const v = document.createElement('div');
   v.className = 'site-ver'; v.setAttribute('aria-hidden', 'true');
