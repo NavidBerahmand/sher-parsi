@@ -14,6 +14,9 @@ for f in glob.glob(f'{HERE}/data/p/*.json') + glob.glob(f'{HERE}/../sher-parsi-d
     b, d = p.get('BirthYearInLHijri'), p.get('DeathYearInLHijri')
     if not b or not d:
         continue
+    if d < b:  # a slip in Ganjoor's data (saeeda: born 1105, died 1077): keep the span, call both years approximate
+        b, d = d, b
+        p['ValidBirthDate'] = p['ValidDeathDate'] = False
     rows.append([os.path.basename(f)[:-5], p.get('Nickname') or p.get('Name'), b, d,
                  (1 if p.get('ValidBirthDate') else 0) | (2 if p.get('ValidDeathDate') else 0)])
 rows.sort(key=lambda r: (r[2], r[3], r[0]))
