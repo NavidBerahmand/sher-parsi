@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سُرایش، کتاب‌خوانِ شعر پارسی</title>
+<link rel="canonical" href="https://sorayesh.com/welcome/">
+<meta property="og:title" content="سُرایش، کتاب‌خوانِ شعر پارسی">
+<meta property="og:url" content="https://sorayesh.com/welcome/">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<meta name="description" content="سُرایش، وب‌اپی برای خواندن شعر پارسی: ۲۴۶ سخنور، بی‌ثبت‌نام، بی‌تبلیغ، روی گوشی و کامپیوتر.">
+<meta name="theme-color" content="#d4d9c9">
+<style>
+@font-face { font-family: "Kahroba"; src: url(/fonts/kahroba-vf.woff2) format("woff2"); font-weight: 100 900; font-display: block; }
+
+/* Berry's exact lightness levels, moved onto Sorayesh's green (OKLab L kept, hue of #585e4a). */
+:root {
+  --site: #d4d9c9;        /* berry #D3D8D1 */
+  --site-deep: #cacfbf;   /* berry #C9CEC7 */
+  --ink: #2f3328;         /* berry #2F322F */
+  --quiet: #6e7361;       /* berry #6E726D */
+  --hair: rgba(47, 51, 40, .14);
+  --frame: #1d2015;       /* berry #1D1F1D */
+  --plaster: #585e4a;     /* portrait wall */
+  --gutter: clamp(16px, 4vw, 48px);
+  --radius: 28px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; font-variation-settings: "CNTR" var(--cntr, 40), "wdth" 100; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--site); color: var(--ink); font: 400 17px/1.85 "Kahroba", system-ui, sans-serif; --cntr: 30; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+
+/* A soft band of sunlight drifting across the whole page, and paper grain over everything. */
+.light { position: fixed; inset: -20vmax; pointer-events: none; z-index: 0;
+  background: repeating-linear-gradient(24deg, rgba(241,243,234,0) 0 70px, rgba(241,243,234,.55) 70px 120px, rgba(241,243,234,0) 120px 190px);
+  filter: blur(26px); opacity: .75; -webkit-mask-image: radial-gradient(70% 60% at 22% 18%, #000 0%, transparent 75%); mask-image: radial-gradient(70% 60% at 22% 18%, #000 0%, transparent 75%);
+  animation: drift 90s ease-in-out infinite alternate; }
+/* Film grain: a big noise sheet that jumps to a new spot about eight times a second. */
+@keyframes grain {
+  0% { transform: translate(0, 0); } 10% { transform: translate(-5%, -8%); } 20% { transform: translate(-12%, 4%); }
+  30% { transform: translate(6%, -14%); } 40% { transform: translate(-4%, 18%); } 50% { transform: translate(-14%, 8%); }
+  60% { transform: translate(12%, 0); } 70% { transform: translate(0, 12%); } 80% { transform: translate(2%, 26%); } 90% { transform: translate(-8%, 8%); }
+}
+@keyframes drift { to { transform: translate3d(60px, 30px, 0); } }
+.grain { position: fixed; inset: -50%; pointer-events: none; z-index: 50; opacity: .043; will-change: transform; animation: grain 1.2s steps(1) infinite;
+  background-size: 110px 110px; }
+main, header, footer { position: relative; z-index: 1; }
+
+/* ───── nav ───── */
+.nav { position: fixed; top: 16px; inset-inline: var(--gutter); z-index: 40; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.nav > * { pointer-events: auto; }
+.mark { display: flex; align-items: center; gap: 10px; text-decoration: none; font-size: 22px; font-weight: 560; --cntr: 70; transition: color .3s; }
+.mark svg { width: 30px; height: auto; display: block; position: relative; top: 2px; } /* centred on the word, which sits low */
+.mark { --logo-line: #767d5f; }
+.nav.on-dark .mark { color: #fff; --logo-line: #585e4a; }
+.nav::before { content: ""; position: absolute; z-index: -1; top: calc(-16px - env(safe-area-inset-top)); bottom: -16px; inset-inline: calc(-1 * var(--gutter));
+  background: rgba(212,217,201,.72); border-bottom: 1px solid var(--hair); -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1); opacity: 0; transition: opacity .3s; pointer-events: none; }
+.pill { display: flex; align-items: center; gap: 2px; padding: 5px; border-radius: 14px; background: rgba(212,217,201,.72); border: 1px solid var(--hair); -webkit-backdrop-filter: blur(18px) saturate(1.1); backdrop-filter: blur(18px) saturate(1.1); font-size: 14px; }
+.pill a { text-decoration: none; padding: 6px 12px; border-radius: 9px; color: var(--quiet); }
+.pill a:hover { color: var(--ink); }
+.pill a.cta { background: var(--ink); color: var(--site); font-weight: 600; --cntr: 60; padding: 7px 16px; margin-inline-start: 6px; }
+
+/* ───── type ───── */
+h1, h2, h3 { margin: 0; font-weight: 200; --cntr: 75; line-height: 1.32; letter-spacing: 0; }
+h1 { font-size: clamp(38px, 5.4vw, 74px); }
+h2 { font-size: clamp(34px, 4.6vw, 60px); }
+h1 em, h2 em { font-style: normal; font-weight: 640; --cntr: 100; }
+.lede { font-size: clamp(17px, 1.55vw, 20px); color: var(--quiet); max-width: 30em; margin: 22px 0 0; text-wrap: pretty; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); }
+section { padding: clamp(48px, 6.5vw, 88px) 0; }
+
+/* ───── intro: sunlight through a lattice window ───── */
+.intro { position: relative; height: 100svh; min-height: 520px; display: grid; place-items: center; padding: 0 var(--gutter); overflow: hidden; background: var(--plaster); color: #f5f2e8; }
+.intro .faces { position: absolute; inset: 0; overflow: hidden; }
+.intro .faces figure { margin: 0; position: absolute; left: 0; top: 0; background: var(--plaster); box-shadow: inset -1px -1px 0 #4d5240; will-change: transform; }
+.intro .faces img { width: 100%; height: 100%; }
+.intro .faces figcaption { position: absolute; bottom: 7%; left: 0; right: 0; text-align: center; color: #f5f2e8; font-size: 13px; font-weight: 360; --cntr: 46; opacity: .75; }
+.intro .shade { position: absolute; top: -6%; left: -6%; width: 112%; height: calc(106% + 50vh); filter: blur(8px); mix-blend-mode: multiply; opacity: 0; transition: opacity 1.8s; z-index: 2;
+  -webkit-mask-image: linear-gradient(#000 0%, #000 50%, rgba(0,0,0,.35) 72%, transparent 100%); mask-image: linear-gradient(#000 0%, #000 50%, rgba(0,0,0,.35) 72%, transparent 100%); pointer-events: none; }
+.intro.seen .shade { opacity: 1; }
+.intro .shade:not(.glow) { display: none; }
+.intro.seen .shade.glow { opacity: .7; } /* light+shade contrast -30% (Navid 2026-12-02) */
+.intro .shade.glow { top: 0; left: 0; width: 100%; height: 100%; mix-blend-mode: soft-light; -webkit-mask-image: linear-gradient(transparent 0, transparent 84px, #000 190px); mask-image: linear-gradient(transparent 0, transparent 84px, #000 190px); }
+.intro .veil { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(42% 34% at 50% 50%, rgba(29,32,21,.55), rgba(29,32,21,0) 100%); }
+.intro h1 { position: relative; z-index: 3; text-align: center; max-width: 13em; text-wrap: balance; color: #f5f2e8; text-shadow: 0 2px 30px rgba(29,32,21,.6); }
+.intro .cue { position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); font-size: 13px; color: #f5f2e8; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 6px; opacity: .8; }
+.intro .cue i { width: 1px; height: 34px; background: linear-gradient(#f5f2e8, transparent); animation: cue 2.4s ease-in-out infinite; transform-origin: top; }
+@keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* ───── hero & splits ───── */
+.hero { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: 40px; padding-top: clamp(64px, 8vw, 110px); padding-bottom: clamp(48px, 6.5vw, 88px); }
+.hero .copy { padding-bottom: 0; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 36px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 24px; border-radius: 14px; text-decoration: none; font-size: 17px; font-weight: 600; --cntr: 60; transition: transform .2s, background .2s; }
+.btn.dark { background: var(--ink); color: var(--site); }
+.btn.dark:hover { background: #1d2015; }
+.btn.line { border: 1px solid rgba(47,51,40,.28); color: var(--ink); }
+.btn.line:hover { background: color-mix(in srgb, var(--ink) 7%, var(--site)); }
+.btn.pale { background: #e9e7dc; color: #1d2015; margin-top: 30px; }
+.btn.pale:hover { background: #fff; }
+.btn svg { width: 20px; height: 20px; fill: currentColor; }
+.note { font-size: 14px; color: var(--quiet); margin: 18px 0 0; }
+.stage { position: relative; display: flex; justify-content: center; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 96px); align-items: center; }
+.split.flip .copy { order: 2; }
+.hero > *, .split > * { min-width: 0; }
+.points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: clamp(40px, 5vw, 64px); padding-top: 28px; border-top: 1px solid var(--hair); }
+.points h4 { margin: 0 0 4px; font-size: 16px; font-weight: 620; --cntr: 70; }
+.points p { margin: 0; font-size: 15px; color: var(--quiet); line-height: 1.8; }
+.points .ic { width: 22px; height: 22px; fill: var(--ink); margin-bottom: 12px; display: block; }
+
+/* ───── phone ───── */
+.phone { --k: .78; width: calc(402px * var(--k) + 22px); height: calc(874px * var(--k) + 22px); padding: 11px; border-radius: calc(62px * var(--k) + 11px); background: var(--frame);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 40px 80px -30px rgba(29,32,21,.45), 0 18px 30px -18px rgba(29,32,21,.35); flex: 0 0 auto; }
+.phone .vp { width: calc(402px * var(--k)); height: calc(874px * var(--k)); border-radius: calc(62px * var(--k)); overflow: hidden; position: relative; background: #f5f2e8; }
+.phone .vp img { width: 100%; height: 100%; object-fit: cover; }
+.phone.tall-img .vp img { object-position: top; }
+.modes { display: flex; justify-content: center; gap: clamp(16px, 3vw, 40px); margin-top: clamp(36px, 4.5vw, 56px); }
+.modes figure { margin: 0; text-align: center; }
+.modes figcaption { margin-top: 18px; font-size: 14px; color: var(--quiet); }
+.modes .phone { --k: .62; }
+.center { text-align: center; }
+.center .lede { margin-inline: auto; }
+
+/* ───── type sample: misra never breaks ───── */
+.typeset > * { min-width: 0; }
+.typeset { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(40px, 6vw, 96px); align-items: center; }
+.controls { display: grid; gap: 22px; max-width: 440px; width: 100%; }
+.sample { margin: 0; }
+.sample .bayt { display: grid; gap: .25em; width: fit-content; margin-inline: auto; font-size: var(--fs, 30px); font-weight: var(--fw, 390); --cntr: 17; line-height: 1.9; transition: font-size .35s, font-weight .35s; }
+.sample .bayt span { display: block; white-space: nowrap; text-align: justify; text-align-last: justify; }
+.sample .bayt span:nth-child(2) { padding-inline-start: 2.2em; }
+.sample .bayt span:nth-child(1) { padding-inline-end: 2.2em; }
+.sample cite { display: block; margin-top: 18px; text-align: center; color: var(--quiet); font-style: normal; font-size: 14px; }
+
+.controls { gap: 18px; background: color-mix(in srgb, var(--ink) 6%, var(--site)); border-radius: 22px; padding: 22px 24px; }
+.set-row { display: flex; align-items: center; gap: 14px; }
+.set-row span { flex: none; width: 22px; text-align: center; line-height: 1; color: var(--ink); }
+.set-row .a-sm { font-size: 15px; } .set-row .a-lg { font-size: 24px; } .set-row .a-lt { font-size: 20px; font-weight: 250; } .set-row .a-bd { font-size: 20px; font-weight: 700; }
+.set-row input { flex: 1; min-width: 0; accent-color: var(--ink); height: 28px; cursor: pointer; }
+.set-sw { display: flex; gap: 12px; padding-top: 4px; }
+.sw { all: unset; direction: ltr; position: relative; width: 54px; height: 30px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 14%, var(--site)); cursor: pointer; transition: background .25s; }
+.sw i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #2b2e22; transform: translateX(24px); transition: transform .25s cubic-bezier(.3,.7,.3,1), background .25s; }
+.sw svg, .sw b { position: absolute; top: 7px; width: 16px; height: 16px; fill: currentColor; transition: opacity .2s; }
+.sw b { top: 4px; height: 22px; font-weight: 500; font-size: 16px; line-height: 26px; text-align: center; }
+.sw .off { left: 6px; color: #2b2e22; } .sw .on { right: 6px; color: #fff; opacity: 0; }
+.sw[aria-checked="true"] { background: #262626; }
+.sw[aria-checked="true"] i { transform: translateX(0); background: #f4f4f1; }
+.sw[aria-checked="true"] .on { opacity: 1; } .sw[aria-checked="true"] .off { opacity: 0; }
+.sw:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.sample { border-radius: 22px; padding: 28px 20px 22px; transition: background .35s, color .35s; }
+.sample.dark { background: #1f201c; color: #e4e2d8; }
+.sample.dark cite { color: #9a9a8c; }
+
+/* ───── poets wall ───── */
+.wall { margin-top: clamp(48px, 6vw, 80px); background: var(--plaster); border-radius: var(--radius); overflow: hidden; padding: 1px 0; display: grid; gap: 1px; direction: ltr; margin-inline: var(--gutter); }
+.wall .row { display: flex; gap: 1px; width: max-content; animation: slide var(--dur, 120s) linear infinite; }
+.wall .row.rev { animation-direction: reverse; }
+.wall:hover .row { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(-50%); } }
+.wall figure { margin: 0; width: clamp(150px, 15vw, 210px); aspect-ratio: 1; position: relative; background: var(--plaster); flex: 0 0 auto; }
+.wall figure img { width: 100%; height: 100%; }
+.wall figcaption { position: absolute; bottom: 8%; left: 0; right: 0; text-align: center; color: #f5f2e8; font-size: 14px; font-weight: 360; --cntr: 46; direction: rtl; }
+
+/* ───── covers shelf ───── */
+.shelf { margin-top: clamp(48px, 6vw, 80px); overflow: hidden; direction: ltr; -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.shelf .row { display: flex; gap: clamp(16px, 2vw, 28px); width: max-content; padding: 10px 0 50px; animation: slide 90s linear infinite; }
+.shelf:hover .row { animation-play-state: paused; }
+.book { position: relative; width: clamp(150px, 14vw, 190px); aspect-ratio: 5 / 7; flex: 0 0 auto; background: #e7e1cf; border-radius: 3px 7px 7px 3px; overflow: hidden; direction: rtl; container-type: inline-size;
+  box-shadow: 0 1px 1px rgba(0,0,0,.14), 0 24px 40px -22px rgba(29,32,21,.55), 0 6px 12px -8px rgba(29,32,21,.35); }
+.book .art { position: absolute; top: 0; left: 0; right: 0; height: 59.5%; background: #3d4232; }
+.book .art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.book::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 9%; pointer-events: none; background: linear-gradient(to left, rgb(0 0 0 / .1), rgb(255 255 255 / .04) 55%, rgb(0 0 0 / .08) 62%, transparent); }
+.book .frame { position: absolute; inset: 59.5% 13% 0 8%; padding-top: 8%; display: flex; flex-direction: column; align-items: flex-start; text-align: right; color: #2b2e22; }
+.book b { font-size: 9.2cqw; line-height: 1.35; font-weight: 800; --cntr: 100; font-variation-settings: "CNTR" 100, "wdth" 100; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: balance; }
+.book small { margin-top: auto; margin-bottom: 9%; font-size: 8.3cqw; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* ───── night ───── */
+.night { --site: #26291e; --ink: #aeb4a1; --quiet: #818774; --hair: rgba(174,180,161,.16); background: var(--site); color: var(--ink); border-radius: var(--radius); margin: 0 var(--gutter); padding: clamp(56px, 7vw, 100px) 0; position: relative; overflow: hidden; }
+.night::before { content: ""; position: absolute; width: 70vmax; height: 70vmax; left: -25vmax; top: -30vmax; background: radial-gradient(circle, rgba(190,200,150,.10), transparent 60%); pointer-events: none; }
+.night .phone { --frame: #14160e; }
+
+/* ───── plain facts ───── */
+.plain { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; border-radius: 20px; overflow: hidden; margin-top: clamp(40px, 5vw, 64px); }
+.plain div { background: color-mix(in srgb, var(--ink) 7%, var(--site)); padding: 28px 24px 30px; }
+.plain svg { width: 22px; height: 22px; fill: var(--ink); }
+.plain h4 { margin: 16px 0 4px; font-size: 16px; font-weight: 620; --cntr: 70; }
+.plain p { margin: 0; color: var(--quiet); font-size: 15px; line-height: 1.8; }
+.formats { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; }
+.formats span { font-size: 13px; padding: 4px 14px; border-radius: 999px; border: 1px solid var(--hair); color: var(--quiet); }
+.devices { padding-top: 0; padding-bottom: clamp(40px, 6vw, 80px); margin-top: calc(16px - clamp(48px, 6.5vw, 88px)); }
+.devices .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; border-radius: 20px; overflow: hidden; }
+.devices .tiles > * { font: inherit; color: inherit; border: 0; background: color-mix(in srgb, var(--ink) 7%, var(--site)); padding: 40px 24px 36px; text-align: center; }
+.devices button { cursor: pointer; transition: background .25s; }
+.devices button:hover { background: color-mix(in srgb, var(--ink) 11%, var(--site)); }
+.devices button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+.devices p a.addr { color: inherit; text-decoration: none; direction: ltr; }
+.devices p a.addr:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.devices p em, .devices p a.addr { display: inline-block; margin-top: 14px; font-style: normal; font-size: 13px; font-weight: 560; padding: 5px 14px; border-radius: 999px; border: 1px solid var(--hair); }
+.guide { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); border: 0; border-radius: 26px; padding: 26px 24px 22px; background: #f5f2e8; color: var(--ink); box-shadow: 0 40px 80px -20px rgba(29,32,21,.5); direction: rtl; overflow: auto; }
+.guide::backdrop { background: rgba(29,32,21,.45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.guide[open] { animation: gIn .35s cubic-bezier(.2,.8,.2,1); }
+@keyframes gIn { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+.g-close { all: unset; position: absolute; top: 18px; left: 18px; width: 36px; height: 36px; border-radius: 50%; background: #000; display: grid; place-items: center; cursor: pointer; }
+.g-close svg { width: 18px; height: 18px; fill: #fff; }
+.guide h3 { font-size: 20px; font-weight: 640; --cntr: 70; margin: 4px 0 18px; padding-left: 44px; letter-spacing: 0; line-height: 1.6; }
+.guide ol { list-style: none; counter-reset: g; margin: 0; padding: 0; display: grid; gap: 14px; }
+.guide li { counter-increment: g; position: relative; padding: 14px 52px 16px 16px; border-radius: 18px; background: color-mix(in srgb, var(--ink) 6%, #f5f2e8); font-size: 15.5px; line-height: 1.9; }
+.guide li::before { content: counter(g, persian); position: absolute; right: 14px; top: 14px; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #f5f2e8; display: grid; place-items: center; font-size: 15px; font-weight: 600; line-height: 1; }
+.guide li span { display: block; }
+.guide li small { display: block; margin-top: 8px; color: var(--quiet); font-size: 13.5px; line-height: 1.8; }
+.key { display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 0 8px; padding: 7px 12px; border-radius: 10px; background: #fff; box-shadow: 0 1px 2px rgba(29,32,21,.18); font-style: normal; font-size: 14px; direction: ltr; color: #1d2015; }
+.key svg { width: 22px; height: 22px; fill: #2a6fdb; }
+.key.wide { font-weight: 560; }
+.g-done { margin: 16px 0 0; color: var(--quiet); font-size: 14.5px; line-height: 1.9; }
+.g-ok { border: 0; font: inherit; font-size: 17px; font-weight: 600; cursor: pointer; margin-top: 18px; width: 100%; justify-content: center; }
+.guide .g-body:not(.on) { display: none; }
+.devices svg { height: 40px; width: auto; fill: var(--ink); }
+.devices p { margin: 16px 0 0; font-size: 16px; font-weight: 600; --cntr: 60; text-wrap: balance; }
+.devices p span { display: block; font-weight: 400; --cntr: 30; color: var(--quiet); font-size: 14px; margin-top: 2px; }
+
+/* ───── faq ───── */
+.faq { max-width: 860px; }
+.faq h2 { margin-bottom: 40px; }
+.faq details { border-top: 1px solid var(--hair); padding: 20px 0; }
+.faq details:last-child { border-bottom: 1px solid var(--hair); }
+.faq summary { list-style: none; cursor: pointer; font-size: 21px; font-weight: 420; --cntr: 70; display: flex; justify-content: space-between; gap: 20px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary svg { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 9px; fill: var(--ink); transition: transform .3s; }
+.faq details[open] summary svg { transform: rotate(45deg); }
+.faq details p { margin: 10px 0 0; color: var(--quiet); max-width: 40em; }
+
+footer { padding: 80px 0 48px; }
+footer .wrap { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; }
+footer .big { font-size: 15px; font-weight: 560; --cntr: 70; }
+footer p { margin: 6px 0 0; color: var(--quiet); font-size: 14px; }
+footer nav { display: flex; gap: 20px; font-size: 14px; color: var(--quiet); }
+footer nav a { text-decoration: none; }
+footer nav a:hover, footer p a:hover { color: var(--ink); }
+
+/* ───── reveal on scroll ───── */
+.rv-on .rv { opacity: 0; transform: translateY(26px); transition: opacity 1s ease, transform 1.1s cubic-bezier(.2,.7,.2,1); }
+.rv-on .rv.in { opacity: 1; transform: none; }
+.rv.d1 { transition-delay: .12s; } .rv.d2 { transition-delay: .24s; } .rv.d3 { transition-delay: .36s; }
+
+@media (max-width: 900px) {
+  .nav.past-hero::before { opacity: 1; }
+  .nav.past-hero .mark { color: inherit; }
+  .nav .pill { padding: 0; background: transparent; border-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .pill a:not(.cta) { display: none; }
+  .pill a.cta { margin: 0; }
+  main h2, main .lede { text-align: center; }
+  main .lede { margin-inline: auto; }
+  .actions { justify-content: center; }
+  .note { text-align: center; }
+  .hero, .split, .typeset { grid-template-columns: 1fr; }
+  .split.flip .copy { order: 0; }
+  .hero { padding-top: 40px; min-height: 0; }
+  .points { grid-template-columns: 1fr; text-align: center; }
+  .points .ic { margin-inline: auto; }
+  .plain { grid-template-columns: 1fr 1fr; }
+  .devices .tiles { grid-template-columns: 1fr 1fr; }
+  .devices .tiles > div { grid-column: 1 / -1; }
+  .controls { margin-inline: auto; }
+  .modes { justify-content: flex-start; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 8px calc(50% - 167.78px) 56px; margin-bottom: -40px; }
+  .modes::-webkit-scrollbar { display: none; }
+  .modes figure { scroll-snap-align: center; flex: 0 0 auto; }
+  .modes .phone { --k: .78; }
+  .night .copy { text-align: center; }
+}
+@media (max-width: 520px) {
+  .phone, .modes .phone { --k: .7; }
+  .modes { padding: 8px calc(50% - 151.7px) 56px; }
+  .plain { grid-template-columns: 1fr; }
+  .devices .tiles { grid-template-columns: 1fr; }
+  .devices .tiles > div { padding: 32px 12px 28px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .light, .grain, .wall .row, .shelf .row, .intro .cue i { animation: none; }
+  .rv { opacity: 1; transform: none; transition: none; }
+  .intro .shade { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="light" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="mark" href="#top" aria-label="سُرایش">
+    <span id="logo"></span><span>سُرایش</span>
+  </a>
+  <nav class="pill" aria-label="بخش‌ها">
+    <a href="#library">کتابخانه</a>
+    <a href="#display">نمایش</a>
+    <a href="#poets">سخنوران</a>
+    <a href="#faq">پرسش‌ها</a>
+    <a class="cta" href="/">رفتن به سُرایش</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section class="intro">
+    <div class="faces" id="faces" aria-hidden="true"></div>
+    <canvas class="shade" aria-hidden="true"></canvas>
+    <canvas class="shade glow" aria-hidden="true"></canvas>
+    <div class="veil" aria-hidden="true"></div>
+    <h1><em>سُرایش</em>،<br>کتاب‌خوانِ شعر پارسی</h1>
+    <div class="cue" aria-hidden="true">پایین بروید<i></i></div>
+  </section>
+
+  <section class="wrap hero">
+    <div class="copy">
+      <h2 class="rv">کمی هم<br>شعر بخوان…</h2>
+      <p class="lede rv d1">سُرایش وب‌اپی برای خواندن دیوان‌های پارسی است، از رودکی تا شهریار. گوشی هر روز ساعت‌ها در دست توست؛ چند دقیقه‌اش را به حافظ و سعدی بده.</p>
+      <div class="actions rv d2">
+        <a class="btn dark" href="/">رفتن به سُرایش
+          <svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m274-450 248 248-42 42-320-320 320-320 42 42-248 248h526v60H274Z"/></svg></a>
+        <a class="btn line" href="#devices">افزودن به صفحهٔ اصلی گوشی</a>
+      </div>
+      <p class="note rv d3">رایگان، بی‌ثبت‌نام و بی‌تبلیغ؛ روی هر گوشی و مرورگری.</p>
+    </div>
+    <div class="stage rv d1">
+      <div class="phone"><div class="vp"><img src="/welcome/s/poem-light.webp" alt="غزل حافظ در سُرایش" width="402" height="874"></div></div>
+    </div>
+  </section>
+
+  <section id="library">
+    <div class="wrap">
+      <div class="split flip">
+        <div class="copy">
+          <h2 class="rv">همهٔ کتاب‌هایت،<br>یک‌جا.</h2>
+          <p class="lede rv d1">همهٔ کتاب‌ها، سخنوران، ابیات و اشعاری را که دوست داری نشان کن تا در «کتابخانهٔ من» بمانند. هر کتاب از همان جایی باز می‌شود که آخرین بار خوانده‌ای، درست سرِ همان بیت.</p>
+        </div>
+        <div class="stage rv">
+          <div class="phone"><div class="vp"><img src="/welcome/s/lib-light.webp" alt="کتابخانهٔ من در سُرایش" loading="lazy" width="402" height="874"></div></div>
+        </div>
+      </div>
+      <div class="points">
+        <div class="rv"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true"><path d="M200-120v-725h560v725L480-240 200-120Zm60-91 220-93 220 93v-574H260v574Zm0-574h440-440Z"/></svg>
+          <h4>نشان بگذار</h4><p>شعر، بیت، کتاب یا سخنور؛ هر چه را دوست داری نگه دار.</p></div>
+        <div class="rv d1"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true"><path d="M510-510h309q-11-122-98.5-211.5T510-819v309Zm-60 369v-678q-131 11-220.5 109T140-480q0 132 89.5 230T450-141Zm60 0q123-8 210.5-97.5T819-450H510v309Zm-30-339Zm0 400q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/></svg>
+          <h4>درصد خواندن</h4><p>زیر هر کتاب پیداست چقدر از آن را خوانده‌ای.</p></div>
+        <div class="rv d2"><svg class="ic" viewBox="0 -960 960 960" aria-hidden="true"><path d="M251-160q-88 0-149.5-61.5T40-371q0-79 50.5-137.5T217-579q15-84 82-148.5T451-792q24 0 42 13.5t18 36.5v294l83-83 43 43-156 156-156-156 43-43 83 83v-289q-86 11-135 75.5T267-522h-19q-61 0-104.5 43T100-371q0 65 45 108t106 43h500q45 0 77-32t32-77q0-45-32-77t-77-32h-63v-84q0-68-33-117.5T570-718v-65q81 29 129.5 101T748-522v24q72-2 122 46t50 123q0 69-50 119t-119 50H251Zm229-347Z"/></svg>
+          <h4>بی‌اینترنت</h4><p>سخنور یا کتابی را دانلود کن و در هواپیما هم بخوان.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="display">
+    <div class="wrap center">
+      <h2 class="rv">تیره و روشن.</h2>
+      <p class="lede rv d1">حالت روز و شب در تنظیمات، مطالعه در نور کم یا زیاد را برایت راحت می‌کند.</p>
+    </div>
+    <div class="modes">
+      <figure class="rv"><div class="phone"><div class="vp"><img src="/welcome/s/poem-light.webp" alt="" loading="lazy" width="402" height="874"></div></div><figcaption>روشن</figcaption></figure>
+      <figure class="rv d1"><div class="phone"><div class="vp"><img src="/welcome/s/poem-dark.webp" alt="مثنوی مولانا در حالت شب" loading="lazy" width="402" height="874"></div></div><figcaption>تیره</figcaption></figure>
+      <figure class="rv d2"><div class="phone"><div class="vp"><img src="/welcome/s/page2-light.webp" alt="صفحهٔ سعدی" loading="lazy" width="402" height="874"></div></div><figcaption>صفحهٔ سخنور</figcaption></figure>
+    </div>
+  </section>
+
+  <section id="type">
+    <div class="wrap typeset">
+      <div>
+        <h2 class="rv">یک کتاب‌خوانِ<br>کامل.</h2>
+        <p class="lede rv d1">سُرایش همهٔ تنظیماتِ یک کتاب‌خوانِ کامل را به همراه دارد: اندازهٔ حروف، ضخامت حروف، نمایش اِعراب، حالت تیره و…</p>
+      </div>
+      <div class="rv d1">
+        <figure class="sample">
+          <div class="bayt" id="bayt"><span>بیا تا گُل بَرافشانیم و مِی در ساغَر اندازیم</span><span>فَلَک را سَقف بِشکافیم و طَرحی نو دَراندازیم</span></div>
+          <cite>حافظ، غزل ۳۷۴</cite>
+        </figure>
+        <div class="controls" style="margin-top:44px">
+          <div class="set-row"><span class="a-sm" aria-hidden="true">آ</span><input type="range" id="sz" min="0" max="100" step="1" value="70" aria-label="اندازهٔ حروف"><span class="a-lg" aria-hidden="true">آ</span></div>
+          <div class="set-row"><span class="a-lt" aria-hidden="true">آ</span><input type="range" id="wt" min="250" max="600" step="10" value="390" aria-label="ضخامت حروف"><span class="a-bd" aria-hidden="true">آ</span></div>
+          <div class="set-sw">
+            <button type="button" class="sw" id="swTheme" role="switch" aria-checked="false" aria-label="حالت تیره"><i></i><svg class="off" viewBox="0 -960 960 960" aria-hidden="true"><path d="M579-381q41-41 41-99t-41-99q-41-41-99-41t-99 41q-41 41-41 99t41 99q41 41 99 41t99-41Zm-240.5 42.5Q280-397 280-480t58.5-141.5Q397-680 480-680t141.5 58.5Q680-563 680-480t-58.5 141.5Q563-280 480-280t-141.5-58.5ZM200-450H40v-60h160v60Zm720 0H760v-60h160v60ZM450-760v-160h60v160h-60Zm0 720v-160h60v160h-60ZM262-658l-100-97 43-44 96 100-39 41Zm494 496-98-100 41-41 99 98-42 43Zm-99-537 98-99 44 42-99 98-43-41ZM162-205l99-98 42 42-98 99-43-43Zm318-275Z"/></svg><svg class="on" viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-120q-150 0-255-105T120-480q0-150 105-255t255-105q8 0 17 .5t23 1.5q-36 32-56 79t-20 99q0 90 63 153t153 63q52 0 99-18.5t79-51.5q1 12 1.5 19.5t.5 14.5q0 150-105 255T480-120Zm0-60q109 0 190-67.5T771-406q-25 11-53.67 16.5Q688.67-384 660-384q-114.69 0-195.34-80.66Q384-545.31 384-660q0-24 5-51.5t18-62.5q-98 27-162.5 109.5T180-480q0 125 87.5 212.5T480-180Zm-4-297Z"/></svg></button>
+            <button type="button" class="sw" id="swHk" role="switch" aria-checked="true" aria-label="اِعراب"><i></i><b class="off">ا</b><b class="on">اِ</b></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="poets">
+    <div class="wrap center">
+      <h2 class="rv">۲۴۶ سخنور.</h2>
+      <p class="lede rv d1">همهٔ سخنورانِ گنجور، از رودکی و فردوسی تا پروین و بهار، با معنی و شرحِ شعرها. برای خواندنِ معنی و توضیحِ هر شعر، کافی است روی بیتش بزنی.</p>
+    </div>
+    <div class="wall rv" id="wall" aria-hidden="true"></div>
+  </section>
+
+  <section id="covers">
+    <div class="wrap center">
+      <h2 class="rv">هر کتاب،<br>جلدی از آن خودش.</h2>
+      <p class="lede rv d1">۵۱۴ جلدِ ساخته‌شده با نقش‌مایه‌های ایرانی. کتابخانه‌ات به قفسهٔ کتاب می‌ماند، نه به یک فهرستِ خشک و بی‌روح.</p>
+    </div>
+    <div class="shelf rv" aria-hidden="true"><div class="row" id="shelf"></div></div>
+  </section>
+
+  <section class="night" id="timeline">
+    <div class="wrap split">
+      <div class="copy">
+        <h2 class="rv">سخنوران،<br>در گذرِ زمان.</h2>
+        <p class="lede rv d1">در «گاه‌شمار سخنوران» همهٔ ۲۴۶ سخنور روی یک خطِ زمان کنار هم می‌نشینند. ببین چه کسی هم‌روزگارِ چه کسی بوده، و هر کدام در دورهٔ کدام فرمانروایان زیسته‌اند.</p>
+        <a class="btn pale rv d2" href="/timeline">دیدن گاه‌شمار<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m274-450 248 248-42 42-320-320 320-320 42 42-248 248h526v60H274Z"/></svg></a>
+      </div>
+      <div class="stage rv d1">
+        <div class="phone"><div class="vp"><img src="/welcome/s/timeline-dark.webp" alt="گاه‌شمار سخنوران در حالت تیره" loading="lazy" width="402" height="874"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2 class="rv">میان تو و شعر،<br>چیزی نیست.</h2>
+      <div class="plain rv d1">
+        <div><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M372-523q-42-42-42-108t42-108q42-42 108-42t108 42q42 42 42 108t-42 108q-42 42-108 42t-108-42ZM160-160v-94q0-38 19-65t49-41q67-30 128.5-45T480-420q62 0 123 15.5T731-360q31 14 50 41t19 65v94H160Zm60-60h520v-34q0-16-9.5-30.5T707-306q-64-31-117-42.5T480-360q-57 0-111 11.5T252-306q-14 7-23 21.5t-9 30.5v34Zm324.5-346.5Q570-592 570-631t-25.5-64.5Q519-721 480-721t-64.5 25.5Q390-670 390-631t25.5 64.5Q441-541 480-541t64.5-25.5ZM480-631Zm0 411Z"/></svg>
+          <h4>بی‌ثبت‌نام</h4><p>باز کن و بخوان. حسابی لازم نیست.</p></div>
+        <div><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M324-111.5Q251-143 197-197t-85.5-127Q80-397 80-480t31.5-156Q143-709 197-763t127-85.5Q397-880 480-880t156 31.5Q709-817 763-763t85.5 127Q880-563 880-480t-31.5 156Q817-251 763-197t-127 85.5Q563-80 480-80t-156-31.5ZM480-140q61.01 0 117.51-20.5Q654-181 699-220L220-699q-38 46-59 102.17T140-480q0 142.37 98.81 241.19Q337.63-140 480-140Zm259-121q37-45 59-101.49 22-56.5 22-117.51 0-142.38-98.81-241.19T480-820q-60.66 0-116.83 21T261-739l478 478ZM480-480Z"/></svg>
+          <h4>بی‌ردیاب</h4><p>نه تبلیغ، نه کوکی، نه چیزی از گوگل. هر چه می‌خوانی روی گوشی خودت می‌ماند.</p></div>
+        <div><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M805-69 411-463q-54 13-99.5 42T232-357l-63-63q37-37 76.5-65t94.5-50L229-646q-47 23-89 54.5T63-526L0-589q36-37 77-69t84-55l-92-92 43-43 736 736-43 43Zm-77-288q-33-32-60-51.5T599-447L486-560q95 2 167.5 39T791-420l-63 63Zm169-169q-88-84-192.5-134T480-710q-37 0-71 4.5T352-693l-73-73q44-16 95.5-25t105.5-9q140 0 263.5 58T960-589l-63 63ZM480-109 332-258q29-29 67.5-45.5T480-320q42 0 80.5 16.5T628-258L480-109Z"/></svg>
+          <h4>بی‌اینترنت</h4><p>سخنوران و کتاب‌هایی که دانلود کرده‌ای بی‌اینترنت هم باز می‌شوند.</p></div>
+        <div><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M480-313 287-506l43-43 120 120v-371h60v371l120-120 43 43-193 193ZM160-160v-203h60v143h520v-143h60v203H160Z"/></svg>
+          <h4>پشتیبان</h4><p>نشان‌ها و پیشینهٔ خواندنت را در یک فایل نگه دار و به دستگاه دیگر ببر.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="devices" id="devices">
+    <div class="wrap">
+      <div class="tiles rv">
+        <button type="button" data-guide="ios"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M500-729q9-9 9-21t-9-21q-9-9-21-9t-21 9q-9 9-9 21t9 21q9 9 21 9t21-9ZM200-40v-880h558v210h42v173h-42v497H200Zm60-60h438v-760H260v760Zm0 0v-760 760Z"/></svg>
+          <p>آیفون<span>در سافاری به صفحهٔ اصلی اضافه‌اش کن؛ مثل یک اپ باز می‌شود.</span><em>راهنمای نصب</em></p></button>
+        <button type="button" data-guide="android"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M40-240q10-105 64-191t139-140l-77-129q-9-14-4.5-30t18.5-24q14-9 30-5t24 18l80 133q38-16 79.5-24t86.5-8q45 0 86.5 8t79.5 24l80-133q8-14 24-18t30 5q14 8 18 24t-4 30l-77 129q85 54 139 140t64 191H40Zm680.5-151.5Q722-409 711-426t-27-22q-16-5-29 4t-15 26q-2 17 9 34t27.5 22.5Q693-356 706-365t14.5-26.5ZM284-362q16-5 27-22t9.5-34.5Q319-436 306-445t-29.5-3.5Q260-443 249-426t-9 34q2 17 15 26t29 4Z"/></svg>
+          <p>اندروید<span>در کروم نصبش کن؛ مثل یک اپ باز می‌شود.</span><em>راهنمای نصب</em></p></button>
+        <div><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M0-160v-60h111l-30-30v-590h798v590l-30 30h111v60H0Zm504-32q10-10 10-24t-10-24q-10-10-24-10t-24 10q-10 10-10 24t10 24q10 10 24 10t24-10Zm-363-88h678v-500H141v500Zm0 0v-500 500Z"/></svg>
+          <p>تبلت و کامپیوتر<span>در هر مرورگری، با همین نشانی:</span><a class="addr" href="/">sorayesh.com</a></p></div>
+      </div>
+    </div>
+  </section>
+
+  <dialog class="guide" id="guide" aria-labelledby="guideTitle">
+    <button type="button" class="g-close" data-close aria-label="بستن"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m249-207-42-42 231-231-231-231 42-42 231 231 231-231 42 42-231 231 231 231-42 42-231-231-231 231Z"/></svg></button>
+    <div class="g-body" data-for="ios">
+      <h3 id="guideTitle">نصب سُرایش روی آیفون</h3>
+      <ol>
+        <li><span>sorayesh.com را در <b>سافاری</b> باز کن و دکمهٔ اشتراک را بزن.</span><i class="key"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M160-80v-589h229v60H220v469h520v-469H569v-60h231v589H160Zm289-267v-457l-88 88-43-43 161-161 161 161-43 43-88-88v457h-60Z"/></svg></i><small>اگر این دکمه را نمی‌بینی، اول دکمهٔ ••• پایین صفحه را بزن.</small></li>
+        <li><span>در منویی که باز می‌شود کمی پایین برو و این را بزن:</span><i class="key wide"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M450-280h60v-170h170v-60H510v-170h-60v170H280v60h170v170ZM120-120v-720h720v720H120Zm60-60h600v-600H180v600Zm0 0v-600 600Z"/></svg>Add to Home Screen</i></li>
+        <li><span>بالای صفحه این را بزن:</span><i class="key wide">Add</i></li>
+      </ol>
+      <p class="g-done">حالا سُرایش روی صفحهٔ اصلی گوشی‌ات است و مثل یک اپ باز می‌شود.</p>
+    </div>
+    <div class="g-body" data-for="android">
+      <h3>نصب سُرایش روی اندروید</h3>
+      <ol>
+        <li><span>sorayesh.com را در <b>کروم</b> باز کن و دکمهٔ منو را بالای صفحه بزن.</span><i class="key"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M479.86-160Q460-160 446-174.14t-14-34Q432-228 446.14-242t34-14Q500-256 514-241.86t14 34Q528-188 513.86-174t-34 14Zm0-272Q460-432 446-446.14t-14-34Q432-500 446.14-514t34-14Q500-528 514-513.86t14 34Q528-460 513.86-446t-34 14Zm0-272Q460-704 446-718.14t-14-34Q432-772 446.14-786t34-14Q500-800 514-785.86t14 34Q528-732 513.86-718t-34 14Z"/></svg></i></li>
+        <li><span>در منو یکی از این دو را بزن:</span><i class="key wide"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m480-318 155-155-43-43-82 82v-194h-60v194l-82-82-43 43 155 155ZM200-40v-880h558v210h42v173h-42v497H200Zm60-60h438v-760H260v760Zm0 0v-760 760Z"/></svg>Install app</i><i class="key wide"><svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m480-318 155-155-43-43-82 82v-194h-60v194l-82-82-43 43 155 155ZM200-40v-880h558v210h42v173h-42v497H200Zm60-60h438v-760H260v760Zm0 0v-760 760Z"/></svg>Add to Home screen</i></li>
+        <li><span>در پنجره‌ای که باز می‌شود این را بزن:</span><i class="key wide">Install</i></li>
+      </ol>
+      <p class="g-done">حالا سُرایش روی صفحهٔ اصلی گوشی‌ات است و مثل یک اپ باز می‌شود.</p>
+    </div>
+    <button type="button" class="btn dark g-ok" data-close>فهمیدم</button>
+  </dialog>
+
+  <section class="wrap faq" id="faq">
+    <h2 class="rv">پرسش‌های رایج.</h2>
+    <details class="rv" name="faq" open><summary>سُرایش چه شعرهایی دارد؟<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z"/></svg></summary>
+      <p>همهٔ ۲۴۶ سخنوری که در گنجور هستند، با همهٔ کتاب‌هایشان: از غزل و قصیده و رباعی تا مثنوی‌ها و نثرهایی مانند گلستان.</p></details>
+    <details class="rv" name="faq"><summary>هزینه دارد؟<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z"/></svg></summary>
+      <p>نه. سُرایش رایگان است و تبلیغ ندارد.</p></details>
+    <details class="rv" name="faq" id="install"><summary>چطور آن را روی گوشی نصب کنم؟<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z"/></svg></summary>
+      <p>در آیفون، sorayesh.com را در سافاری باز کن، دکمهٔ اشتراک را بزن و «Add to Home Screen» را انتخاب کن. در اندروید، در منوی کروم «Install app» یا «Add to Home screen» را بزن. از آن پس سُرایش مثل یک اپ، تمام‌صفحه باز می‌شود. <a href="#devices">راهنمای تصویری</a></p></details>
+    <details class="rv" name="faq"><summary>حساب کاربری لازم است؟<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z"/></svg></summary>
+      <p>نه. نشان‌ها، تنظیمات و پیشینهٔ خواندن فقط روی دستگاه خودت می‌مانند و به جایی فرستاده نمی‌شوند. برای بردنشان به دستگاه دیگر از «پشتیبان» در منو استفاده کن.</p></details>
+    <details class="rv" name="faq"><summary>بی‌اینترنت هم کار می‌کند؟<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z"/></svg></summary>
+      <p>بله. در صفحهٔ هر سخنور، با دکمهٔ ابر همهٔ شعرهای او را دانلود کن؛ از آن پس بی‌اینترنت هم خوانده می‌شوند.</p></details>
+    <details class="rv" name="faq"><summary>متن‌ها از کجا آمده‌اند؟<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z"/></svg></summary>
+      <p>از <a href="https://ganjoor.net">گنجور</a>، بزرگ‌ترین کتابخانهٔ آزاد شعر پارسی.</p></details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="big">ساخته‌شده برای خواندن.</div>
+      <p>سُرایش · متن‌ها از گنجور · ساختهٔ نوید برهمند · <a href="https://berahmand.com">Berahmand.com</a></p>
+    </div>
+    <nav><a href="/">سُرایش</a><a href="https://sorayesh.com/poets">همهٔ سخنوران</a><a href="#faq">پرسش‌ها</a></nav>
+  </div>
+</footer>
+
+<script>
+// Film grain, drawn once into a tile: random grey specks, then the CSS moves the sheet.
+(function grain() {
+  const c = document.createElement('canvas'); c.width = c.height = 220;
+  const g = c.getContext('2d'), img = g.createImageData(220, 220), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255 | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+  g.putImageData(img, 0, 0);
+  document.querySelector('.grain').style.backgroundImage = `url(${c.toDataURL()})`;
+})();
+
+// Logo, inlined so it can take the text colour.
+fetch('/welcome/logo.svg').then(r => r.text()).then(t => { document.getElementById('logo').innerHTML = t; }).catch(() => {});
+
+// The square portraits under the title, like the home page wall.
+(function faces() {
+  // The twenty most-read poets (the site's own order), repeated across an endless wall.
+  const F = ['moulavi','saadi','hafez','khayyam','ferdousi','attar','saeb','parvin','shahriar','vahshi','bahar','bidel','sanaee','shahnematollah','rahi','nezami','babataher','abusaeed','khaghani','iraj'];
+  const box = document.getElementById('faces'), hero = box.parentElement;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let t = 240, cols = 0, rows = 0, cells = [], offX = 0, offY = 0;
+  const mod = (a, n) => ((a % n) + n) % n;
+  function build() {
+    const W = hero.clientWidth, H = hero.clientHeight;
+    // Tile like the site's wall: about a third of the height, never tiny on phones.
+    t = Math.round(Math.max(150, Math.min(W / 3.6, H / 2.6)));
+    const c = Math.ceil(W / t) + 2, r = Math.ceil(H / t) + 2;
+    if (c === cols && r === rows && cells.length) { render(); return; }
+    cols = c; rows = r; box.innerHTML = ''; cells = [];
+    for (let i = 0; i < cols * rows; i++) {
+      const el = document.createElement('figure'); const img = document.createElement('img');
+      img.alt = ''; img.width = img.height = 1024; img.decoding = 'async'; el.appendChild(img); box.appendChild(el);
+      cells.push({ el, img, slug: '' });
+    }
+    render();
+  }
+  function render() {
+    const c0 = Math.floor(-offX / t), r0 = Math.floor(-offY / t);
+    cells.forEach((cell, i) => {
+      const c = c0 + (i % cols), r = r0 + Math.floor(i / cols);
+      const slug = F[mod(c + r * 4, F.length)]; // rows shift by four, so no poet meets himself
+      if (cell.slug !== slug) { cell.slug = slug; cell.img.src = `/img/poets/${slug}.webp`; }
+      cell.el.style.width = cell.el.style.height = t + 'px';
+      cell.el.style.transform = `translate3d(${c * t + offX}px, ${r * t + offY}px, 0)`;
+    });
+  }
+  // Slow drift at 30 degrees, 9 px a second: the same as the wall on the site's home page.
+  const vx = Math.cos(Math.PI / 6) * 9, vy = -Math.sin(Math.PI / 6) * 9;
+  let last = 0, on = true;
+  function tick(now) {
+    if (!on) { last = 0; return; }
+    const dt = last ? Math.min(now - last, 100) / 1000 : 0; last = now;
+    offX -= vx * dt; offY -= vy * dt; render();
+    requestAnimationFrame(tick);
+  }
+  build(); addEventListener('resize', build);
+  if (!still) new IntersectionObserver(([e]) => { const was = on; on = e.isIntersecting; if (on && !was || on && !last) requestAnimationFrame(tick); }).observe(hero);
+})();
+
+// Sunlight through a Persian lattice window, cast on the wall behind the title,
+// with the shadow of a vine outside swaying a little. Drawn small, blurred by CSS.
+(function shade() {
+  const section = document.querySelector('.intro');
+  const canvas = section.querySelector('.shade');
+  const ctx = canvas.getContext('2d');
+  const glowCanvas = section.querySelector('.glow'), gctx = glowCanvas.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const INK = '47, 51, 40';
+  let seed = 11;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  // A few vine stems hanging in from the top corner, leaves on both sides.
+  const stems = Array.from({ length: 5 }, (_, i) => ({
+    x: 0.62 + i * 0.09 + rand() * 0.05, y: -0.08 - rand() * 0.06,
+    angle: Math.PI * (0.52 + rand() * 0.12), length: 0.3 + rand() * 0.3,
+    sway: 0.02 + rand() * 0.02, period: 7 + rand() * 5, phase: rand() * 6.28,
+    leaves: Array.from({ length: 9 + Math.floor(rand() * 6) }, () => ({
+      at: 0.1 + rand() * 0.9, side: rand() < 0.5 ? -1 : 1, droop: 0.3 + rand() * 0.5,
+      len: 0.06 + rand() * 0.05, w: 0.32 + rand() * 0.18, give: 0.06 + rand() * 0.12, f: 1 + rand() * 1.6, ph: rand() * 6.28,
+    })),
+  }));
+
+  let cy = 0.5; // where the window's light lands: on the portraits
+  function size() {
+    const r = glowCanvas.getBoundingClientRect();
+    canvas.width = glowCanvas.width = 520;
+    canvas.height = glowCanvas.height = Math.max(1, Math.round(520 * r.height / Math.max(1, r.width)));
+  }
+  function arch(c, w, h) { // pointed (Persian) arch window, origin top-left
+    const spring = w * 0.62;
+    c.beginPath();
+    c.moveTo(0, h); c.lineTo(0, spring);
+    c.bezierCurveTo(0, spring * 0.35, w * 0.32, w * 0.12, w / 2, 0);
+    c.bezierCurveTo(w * 0.68, w * 0.12, w, spring * 0.35, w, spring);
+    c.lineTo(w, h); c.closePath();
+  }
+  function star(c, cx, cy, r) { // eight-pointed star: two squares
+    for (const rot of [0, Math.PI / 4]) {
+      c.beginPath();
+      for (let i = 0; i < 4; i++) { const a = rot + i * Math.PI / 2; const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; i ? c.lineTo(x, y) : c.moveTo(x, y); }
+      c.closePath(); c.stroke();
+    }
+  }
+  // glow: the same light drawn for a soft-light layer over the portraits, so the dark
+  // plaster wall shows the sun and the lattice too (multiply alone barely marks it).
+  function paint(c, t, glow) {
+    const W = c.canvas.width, H = c.canvas.height;
+    const L = Math.max(W, H * 0.62);
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.globalCompositeOperation = 'source-over';
+    c.clearRect(0, 0, W, H);
+    const wash = c.createLinearGradient(0, 0, 0, H);
+    wash.addColorStop(0, `rgba(${INK}, .3)`); wash.addColorStop(1, `rgba(${INK}, .2)`);
+    if (!glow) { c.fillStyle = wash; c.fillRect(0, 0, W, H); }
+
+    // The window's patch of sun, slanted, moving a hair as the sun moves.
+    const ww = L * 0.87, wh = L * 2.17;
+    const drift = still ? 0 : Math.sin(t / 30) * L * 0.012;
+    const ox = W / 2 - ww / 2 + drift, oy = H * cy - wh * 0.52;
+    c.save();
+    c.setTransform(1, 0, -0.62, 1, ox + wh * 0.31, oy); // slanted and stretched: low sun
+    arch(c, ww, wh);
+    if (glow) { c.fillStyle = 'rgb(255,248,226)'; c.fill(); }
+    else { c.globalCompositeOperation = 'destination-out'; c.fillStyle = 'rgba(0,0,0,.9)'; c.fill(); }
+    // Lattice bars: the shadow comes back inside the light.
+    c.clip();
+    // In the glow, every shadow (bars, leaves) only takes light away, so it can never
+    // be darker than the plain shade around the window.
+    c.globalCompositeOperation = glow ? 'destination-out' : 'source-over';
+    // A diamond lattice (shabak), with a small star at every other crossing.
+    c.strokeStyle = glow ? 'rgba(0,0,0,.85)' : `rgba(${INK}, .16)`;
+    c.lineWidth = L * 0.006;
+    const s = ww / 6;
+    c.beginPath();
+    for (let k = -wh; k < ww + wh; k += s) { c.moveTo(k, 0); c.lineTo(k + wh, wh); c.moveTo(k, 0); c.lineTo(k - wh, wh); }
+    c.stroke();
+    c.lineWidth = L * 0.004;
+    for (let y = s, r = 0; y < wh; y += s, r++) for (let x = (r % 2 ? s / 2 : 0); x < ww + s; x += s) if ((Math.round(x / s * 2) + r) % 2 === 0) star(c, x, y, s * 0.2);
+    c.lineWidth = L * 0.014;
+    c.strokeStyle = glow ? '#000' : `rgba(${INK}, .14)`;
+    c.beginPath(); c.moveTo(ww / 2, 0); c.lineTo(ww / 2, wh); c.stroke();
+    c.beginPath(); c.moveTo(0, ww * 0.62); c.lineTo(ww, ww * 0.62); c.stroke();
+    c.restore();
+
+    // A vine outside the window: a few leaves sway across the light.
+    c.globalCompositeOperation = glow ? 'destination-out' : 'source-over';
+    c.fillStyle = glow ? 'rgba(0,0,0,.8)' : `rgba(${INK}, .08)`;
+    c.strokeStyle = glow ? 'rgba(0,0,0,.6)' : `rgba(${INK}, .06)`;
+    c.lineCap = 'round';
+    const left = (W - L) / 2;
+    for (const b of stems) {
+      const gust = still ? 0.5 : 0.55 + 0.45 * Math.sin(t / 9 + b.phase * .3) * Math.sin(t / 4.3 + 1 + b.phase * .2);
+      const a = b.angle + (still ? 0 : (Math.sin(t * 6.28 / b.period + b.phase) * b.sway + Math.sin(t * 1.1 + b.phase) * b.sway * .35) * (0.6 + gust));
+      const x0 = left + b.x * L, y0 = b.y * L, dx = Math.cos(a), dy = Math.sin(a);
+      c.lineWidth = L * 0.004;
+      c.beginPath(); c.moveTo(x0, y0); c.lineTo(x0 + dx * b.length * L, y0 + dy * b.length * L); c.stroke();
+      for (const l of b.leaves) {
+        const along = l.at * b.length * L;
+        const sway = a + l.side * l.droop + (still ? 0 : (Math.sin(t * l.f + l.ph) * l.give + Math.sin(t * l.f * 2.3 + l.ph * 1.7) * l.give * .3) * (0.4 + l.at) * (0.5 + gust));
+        c.save(); c.translate(x0 + dx * along, y0 + dy * along); c.rotate(sway); c.scale(l.len * L, l.len * L);
+        // A grape-vine-ish leaf: broad, with a pointed tip.
+        c.beginPath(); c.moveTo(0, 0);
+        c.bezierCurveTo(0.15, -l.w * 1.2, 0.75, -l.w, 1, 0); c.bezierCurveTo(0.75, l.w, 0.15, l.w * 1.2, 0, 0); c.fill();
+        c.restore();
+      }
+    }
+  }
+  // The light (window, minus bars and leaves) is drawn on its own, then laid over an
+  // even shade: shade where there is no light, warm light where there is.
+  const light = document.createElement('canvas'), lctx = light.getContext('2d');
+  function draw(t) {
+    if (light.width !== glowCanvas.width || light.height !== glowCanvas.height) { light.width = glowCanvas.width; light.height = glowCanvas.height; }
+    paint(lctx, t, true);
+    const W = glowCanvas.width, H = glowCanvas.height;
+    gctx.setTransform(1, 0, 0, 1, 0, 0);
+    gctx.globalCompositeOperation = 'source-over'; gctx.globalAlpha = 1;
+    gctx.clearRect(0, 0, W, H);
+    gctx.fillStyle = 'rgba(0,0,0,.42)'; gctx.fillRect(0, 0, W, H);
+    gctx.globalCompositeOperation = 'destination-out'; gctx.globalAlpha = .95; gctx.drawImage(light, 0, 0);
+    gctx.globalCompositeOperation = 'source-over'; gctx.globalAlpha = .8; gctx.drawImage(light, 0, 0);
+    gctx.globalAlpha = 1;
+  }
+  let running = false, last = 0;
+  function frame(now) { if (!running) return; if (now - last > 33) { last = now; draw(now / 1000); } requestAnimationFrame(frame); }
+  size(); draw(0);
+  addEventListener('load', () => { size(); draw(performance.now() / 1000); });
+  addEventListener('resize', () => { size(); draw(performance.now() / 1000); });
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) section.classList.add('seen');
+    running = e.isIntersecting && !still;
+    if (running) requestAnimationFrame(frame);
+  }).observe(section);
+})();
+
+// Fade sections in as they arrive.
+(function reveal() {
+  document.documentElement.classList.add('rv-on');
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+})();
+
+// The settings, like the site's menu: size, weight, dark, harakat.
+(function typeset() {
+  const bayt = document.getElementById('bayt'), sample = bayt.closest('.sample');
+  const spans = [...bayt.children], full = spans.map(e => e.textContent);
+  const HARAKAT = /[\u064B-\u0652\u0670]/g;
+  // Like the site: the type shrinks until every misra fits on one line.
+  // The slider runs from 65% to 100% of the largest size at which both misras still fit,
+  // measured from the current width (width grows with the type), so the text never jumps.
+  let pick = 70;
+  function fit() {
+    const room = sample.clientWidth - 40;
+    const cur = parseFloat(getComputedStyle(bayt).fontSize), w = bayt.scrollWidth;
+    const most = Math.min(44, cur * room / w);
+    bayt.style.setProperty('--fs', (Math.floor(most * (0.65 + 0.35 * pick / 100) * 10) / 10) + 'px');
+  }
+  addEventListener('resize', fit); document.fonts.ready.then(fit);
+  const sz = document.getElementById('sz'), wt = document.getElementById('wt');
+  sz.addEventListener('input', () => { pick = +sz.value; fit(); });
+  wt.addEventListener('input', () => { bayt.style.setProperty('--fw', wt.value); fit(); });
+  function sw(id, on) {
+    const b = document.getElementById(id);
+    b.addEventListener('click', () => { const v = b.getAttribute('aria-checked') !== 'true'; b.setAttribute('aria-checked', v); on(v); });
+  }
+  sw('swTheme', v => sample.classList.toggle('dark', v));
+  sw('swHk', v => { spans.forEach((e, i) => { e.textContent = v ? full[i] : full[i].replace(HARAKAT, ''); }); fit(); });
+})();
+
+// The portrait wall: two rows sliding opposite ways, like the home page of the site.
+(function wall() {
+  const P = [['hafez','حافظ'],['saadi','سعدی'],['moulavi','مولانا'],['ferdousi','فردوسی'],['khayyam','خیام'],['attar','عطار'],['nezami','نظامی'],['parvin','پروین اعتصامی'],['roodaki','رودکی'],['bahar','ملک‌الشعرا بهار'],['jami','جامی'],
+             ['sanaee','سنایی'],['naserkhosro','ناصرخسرو'],['babataher','باباطاهر'],['shahriar','شهریار'],['vahshi','وحشی بافقی'],['bidel','بیدل دهلوی'],['rahi','رهی معیری'],['khaghani','خاقانی'],['eraghi','عراقی'],['abusaeed','ابوسعید ابوالخیر'],['iqbal','اقبال لاهوری']];
+  const box = document.getElementById('wall');
+  [P.slice(0, 11), P.slice(11)].forEach((set, r) => {
+    const row = document.createElement('div'); row.className = 'row' + (r ? ' rev' : ''); row.style.setProperty('--dur', r ? '140s' : '120s');
+    const html = set.map(([s, n]) => `<figure><img src="/img/poets/${s}.webp" alt="" loading="lazy" width="1024" height="1024"></figure>`).join('');
+    row.innerHTML = html + html; box.appendChild(row);
+  });
+})();
+
+// The shelf of painted covers.
+(function shelf() {
+  const B = [[13,'غزلیات','حافظ شیرازی'],[1,'دیوان شمس','مولانا'],[489,'گلستان','سعدی شیرازی'],[185,'شاهنامه','فردوسی'],[19,'رباعیات','خیام'],[26,'منطق‌الطیر','عطار نیشابوری'],
+             [47,'دیوان اشعار','پروین اعتصامی'],[2,'مثنوی معنوی','مولانا'],[465,'بوستان','سعدی شیرازی'],[70,'دیوان اشعار','سنایی غزنوی'],[134,'دیوان اشعار','ناصرخسرو'],[44,'تذکرة‌الاولیا','عطار نیشابوری'],[56,'غزلیات','ملک‌الشعرا بهار']];
+  const html = B.map(([n, t, a]) => `<div class="book"><div class="art"><img src="/img/covers/${String(n).padStart(3, '0')}.webp" alt="" loading="lazy"></div><div class="frame"><b>${t}</b><small>${a}</small></div></div>`).join('');
+  document.getElementById('shelf').innerHTML = html + html;
+})();
+
+
+// The mark turns light over the dark section; narrow screens get a frosted bar past the intro.
+(function nav() {
+  const nav = document.querySelector('.nav'), mark = nav.querySelector('.mark');
+  const dark = [...document.querySelectorAll('.night, .intro')], hero = document.querySelector('.intro');
+  let queued = false;
+  function check() {
+    queued = false;
+    const m = mark.getBoundingClientRect(), y = m.top + m.height / 2, x = m.left + m.width / 2;
+    nav.classList.toggle('on-dark', dark.some(d => { const r = d.getBoundingClientRect(); return y >= r.top && y <= r.bottom && x >= r.left && x <= r.right; }));
+    nav.classList.toggle('past-hero', hero.getBoundingClientRect().bottom <= m.bottom + 12);
+  }
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(check); } };
+  addEventListener('scroll', queue, { passive: true }); addEventListener('resize', queue); check();
+})();
+
+// Questions: one open at a time (for browsers without <details name>).
+document.querySelectorAll('.faq details').forEach(d => d.addEventListener('toggle', () => {
+  if (d.open) document.querySelectorAll('.faq details').forEach(o => { if (o !== d) o.open = false; });
+}));
+
+// Install guides for iPhone and Android.
+(function guide() {
+  const dlg = document.getElementById('guide');
+  document.querySelectorAll('[data-guide]').forEach(b => b.addEventListener('click', () => {
+    dlg.querySelectorAll('.g-body').forEach(g => g.classList.toggle('on', g.dataset.for === b.dataset.guide));
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  }));
+  dlg.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => dlg.close()));
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+})();
+</script>
+</body>
+</html>
