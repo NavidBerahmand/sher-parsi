@@ -49,7 +49,7 @@ const shardOf = (key, k) => { let h = 0; for (const ch of key) h = (h * 31 + ch.
 const manifest = read('data/manifest.json');
 const order = [...Object.keys(NAMES), ...manifest.Poets.map((p) => clean(p.FullUrl))].filter((s, i, a) => a.indexOf(s) === i);
 const rootOf = new Map(manifest.Poets.map((p) => [clean(p.FullUrl), path.posix.normalize(path.posix.join('data', p.R || './'))]));
-const urls = [SITE, `${SITE}poets`];
+const urls = [SITE, `${SITE}welcome/`, `${SITE}poets`];
 fs.mkdirSync(path.join(DIST, 'seo'), { recursive: true });
 let files = 0, poems = 0, cats = 0, noLine = 0, orphans = 0;
 
@@ -106,7 +106,7 @@ fs.writeFileSync(path.join(DIST, 'sitemap.xml'),
 fs.writeFileSync(path.join(DIST, '_routes.json'), `${JSON.stringify({
   version: 1,
   include: ['/*'],
-  exclude: ['/', '/index.html', '/css/*', '/js/*', '/fonts/*', '/icons/*', '/img/*', '/data/*', '/sher-parsi-data/*', '/seo/*',
+  exclude: ['/', '/index.html', '/welcome', '/welcome/*', '/css/*', '/js/*', '/fonts/*', '/icons/*', '/img/*', '/data/*', '/sher-parsi-data/*', '/seo/*',
     '/sw.js', '/manifest.webmanifest', '/robots.txt', '/sitemap.xml', '/LICENSE', '/404.html'],
 }, null, 1)}\n`);
 

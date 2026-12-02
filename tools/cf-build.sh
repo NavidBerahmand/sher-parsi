@@ -4,7 +4,7 @@
 # "R":"../sher-parsi-data/data/" resolves to /sher-parsi-data/data/ on sorayesh.com, as it did on GitHub Pages.
 set -e
 rm -rf dist && mkdir dist
-cp -r index.html sw.js manifest.webmanifest LICENSE css js fonts icons img data dist/
+cp -r index.html sw.js manifest.webmanifest LICENSE css js fonts icons img data welcome dist/
 cp robots.txt dist/
 cp tools/404.html dist/404.html
 git clone --depth 1 https://github.com/NavidBerahmand/sher-parsi-data.git dist/sher-parsi-data
