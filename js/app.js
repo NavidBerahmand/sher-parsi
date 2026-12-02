@@ -385,9 +385,10 @@ function openAbout() {
     <h3>دربارهٔ سُرایش</h3>
     <div class="about">
       <p>سُرایش ساده ساخته شده تا فقط شعر بخوانی، بی‌شلوغی و بی‌حواس‌پرتی. شعر سخنوران دلخواهت را دانلود کن تا بدون اینترنت هم همیشه در گوشی‌ات باشد و هر جا که هستی به‌راحتی بخوانی. هر بیتی را که دوست داری نشان کن تا بماند، یا از آن تصویری بساز و با دیگران به اشتراک بگذار.</p>
+      <a class="btn ghost about-welcome" href="/welcome/" data-out>معرفی کامل سُرایش${ICON.next}</a>
       <p>متن همهٔ اشعار از <a href="https://ganjoor.net" target="_blank" rel="noopener">گنجور</a> گرفته شده است. سپاس از گنجور و همهٔ کسانی که این گنجینه را گرد آورده‌اند.</p>
       <p>معنی بیت‌ها و خلاصهٔ شعرهایی که با «هوش مصنوعی:» شروع می‌شوند، کار <a href="https://dev.arman.ac/posts/largest-commentary-in-the-history-of-persian-poetry/" target="_blank" rel="noopener">آرمان نژاد</a> است که با مدل هوش مصنوعی <span dir="ltr">Claude Opus 5.5</span> برای همهٔ گنجور نوشته شده است. معنی‌های دیگر کار ویراستاران گنجور است.</p>
-      <p>برای نصب روی گوشی: در سافاری دکمهٔ اشتراک‌گذاری و سپس «افزودن به صفحهٔ اصلی» را بزن؛ در کروم از منوی سه‌نقطه «نصب برنامه» را انتخاب کن.</p>
+      <p>برای نصب روی گوشی: در سافاری دکمهٔ اشتراک‌گذاری و سپس «افزودن به صفحهٔ اصلی» را بزن؛ در کروم از منوی سه‌نقطه «نصب برنامه» را انتخاب کن. <a href="/welcome/#devices" data-out>راهنمای تصویری نصب</a></p>
       <p>قلم این سایت «کهربا» از <a href="https://fontiran.com/license/YVO2HC8R" target="_blank" rel="noopener">فونت ایران</a> است و به صورت قانونی و با مجوز استفاده می‌شود.</p>
       <h4 class="about-h">حریم خصوصی</h4>
       <p>«سُرایش» نیازی به ثبت‌نام ندارد و هیچ اطلاعات شخصی‌ای از شما نمی‌گیرد. نشان‌ها، درصد خوانده‌شده‌ها، تنظیمات و شعرهایی که دانلود می‌کنید فقط روی دستگاه خودتان ذخیره می‌شوند و به جایی فرستاده نمی‌شوند. با پاک کردن داده‌های مرورگر، همهٔ آن‌ها پاک می‌شوند. در آیفون و آیپد، سافاری داده‌های سایتی را که هفت روز باز نشده باشد خودش پاک می‌کند؛ برای اینکه چیزی پاک نشود، «سُرایش» را به صفحهٔ اصلی گوشی اضافه کنید و از همان‌جا باز کنید. برای نگه داشتن یا بردن داده‌ها به دستگاه دیگر هم می‌توانید از «پشتیبان» در منو استفاده کنید. این سایت کوکی و تبلیغ ندارد و چیزی از گوگل بارگذاری نمی‌کند. برای دانستن شمار بازدیدها از آمار ناشناسِ Cloudflare استفاده می‌کنیم که کوکی ندارد و هیچ‌کس را شناسایی نمی‌کند.</p>
@@ -1700,7 +1701,7 @@ async function route(keepScroll = false) {
   if (!keepScroll) (view === 'poem' && sheetEl ? sheetEl.querySelector('.psheet') : main).focus({ preventScroll: true });
 }
 // Site version, shown very small in the bottom-right corner, in the menu and in «درباره». Bump it with each release.
-export const VERSION = '1.0.19';
+export const VERSION = '1.0.20';
 {
   const v = document.createElement('div');
   v.className = 'site-ver'; v.setAttribute('aria-hidden', 'true');
@@ -1779,7 +1780,7 @@ document.fonts?.addEventListener?.('loadingdone', restretchSoon);
 document.addEventListener('click', (e) => {
   if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = e.target.closest('a[href]');
-  if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download')) return;
+  if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download') || a.hasAttribute('data-out')) return; // data-out: a page outside the app (/welcome)
   const raw = a.getAttribute('href');
   // A link to a place on the same page (the «رفتن به متن» skip link): with <base> it would load the home page.
   if (raw.startsWith('#') && !raw.startsWith('#/')) { e.preventDefault(); document.getElementById(raw.slice(1))?.focus(); return; }
