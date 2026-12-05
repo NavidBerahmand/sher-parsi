@@ -107,7 +107,7 @@ fs.writeFileSync(path.join(DIST, '_routes.json'), `${JSON.stringify({
   version: 1,
   include: ['/*'],
   exclude: ['/', '/index.html', '/welcome', '/welcome/*', '/css/*', '/js/*', '/fonts/*', '/icons/*', '/img/*', '/data/*', '/sher-parsi-data/*', '/seo/*',
-    '/sw.js', '/manifest.webmanifest', '/robots.txt', '/sitemap.xml', '/LICENSE', '/404.html'],
+    '/sw.js', '/manifest.webmanifest', '/robots.txt', '/sitemap.xml', '/favicon.ico', '/LICENSE', '/404.html'],
 }, null, 1)}\n`);
 
 if (!exists('seo/hafez.tsv') || poems < 100000) throw new Error(`too few pages: ${poems}`);
