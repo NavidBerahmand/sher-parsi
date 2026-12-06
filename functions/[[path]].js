@@ -106,6 +106,10 @@ function rewrite(html, { title, desc, canon, noindex, poem }) {
     set(/(<meta property="og:url" content=")[^"]*(")/, canon);
   }
   if (poem) set(/(<meta property="og:type" content=")[^"]*(")/, 'article');
+  // The big home-page card (welcome/og.jpg) is for the home page only; every other page keeps the small logo card.
+  html = html.replace(/<meta property="og:image" content="[^"]*">/, '<meta property="og:image" content="https://sorayesh.com/icons/icon-512.png">')
+    .replace(/\s*<meta property="og:image:(width|height|alt)" content="[^"]*">/g, '')
+    .replace('<meta name="twitter:card" content="summary_large_image">', '<meta name="twitter:card" content="summary">');
   if (noindex) html = html.replace('</head>', '  <meta name="robots" content="noindex">\n</head>');
   return html;
 }
