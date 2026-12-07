@@ -64,3 +64,49 @@ export async function lookup(word) {
   }
   return [];
 }
+
+// Vowel marks of the poem word against each entry's pronunciation (Navid 2026-12-07): when the poem writes
+// تُرک, the entries read [تَ] and [تَ رَ] are hidden. Only the short vowels count (fatha, damma, kasra), and never
+// the mark on the last letter (that is the ezafe: تُرکِ). A word with no marks keeps every entry.
+const VOW = { 'َ': 'a', 'ُ': 'o', 'ِ': 'e' };
+const isLetter = (c) => /[ء-يٱ-ۓ]/.test(c);
+const baseOf = (c) => fold(c) || c;
+function poemVowels(word) {
+  const out = [];
+  for (const c of word.replace(/[‌\s]/g, '')) {
+    if (isLetter(c)) out.push({ l: baseOf(c), v: null });
+    else if (VOW[c] && out.length) out[out.length - 1].v = VOW[c];
+  }
+  if (out.length) out[out.length - 1].v = null;
+  return out;
+}
+function pronGroups(pron) {
+  const pairs = [];
+  let last = null;
+  for (const c of pron.replace(/[\s/]/g, '')) {
+    if (isLetter(c)) { last = { l: baseOf(c), v: null }; pairs.push(last); }
+    else if (VOW[c] && last) last.v = VOW[c];
+  }
+  const groups = [];
+  for (const p of pairs) {
+    const g = groups[groups.length - 1];
+    if (g && g.l === p.l) { if (p.v) g.vs.add(p.v); } else groups.push({ l: p.l, vs: new Set(p.v ? [p.v] : []) });
+  }
+  return groups;
+}
+function fits(pv, pron) {
+  let i = 0;
+  for (const g of pronGroups(pron)) {
+    const j = pv.findIndex((x, k) => k >= i && x.l === g.l);
+    if (j < 0) continue;
+    if (pv[j].v && g.vs.size && !g.vs.has(pv[j].v)) return false;
+    i = j + 1;
+  }
+  return true;
+}
+export function byMarks(word, entries) {
+  const pv = poemVowels(word);
+  if (!pv.some((x) => x.v)) return entries;
+  const kept = entries.filter((e) => !e[1] || fits(pv, e[1]));
+  return kept.length ? kept : entries;
+}

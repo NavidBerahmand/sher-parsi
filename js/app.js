@@ -6,7 +6,7 @@ import { search, searchOffline, highlight, norm as searchNorm } from './search.j
 import { mountWall, unmountWall, wallChoice, setWallChoice } from './wall.js';
 import { attachSheetDrag } from './sheetdrag.js';
 import { ms } from './icons.js';
-import { lookup as lexLookup } from './lexicon.js';
+import { lookup as lexLookup, byMarks } from './lexicon.js';
 import { overlayOpened, overlayClosed, overlayNavigate, overlayIsOpen, overlaySwap, overlayForget } from './overlay.js';
 import { BASE, toHref, fromHref, here, go, onNavigate, resolveHere, shareURL } from './route.js';
 
@@ -1129,6 +1129,8 @@ async function showLex({ text, rect }) {
   let found = [];
   try { found = await lexLookup(text); } catch { /* offline and never fetched */ }
   if (seq !== lexSeq) return;
+  // The poem's vowel marks pick the readings that fit (تُرک hides [تَ]); the first section is the word itself.
+  found = found.map((f, i) => (i === found.length - 1 ? { ...f, entries: byMarks(text, f.entries) } : f));
   const bare = text.replace(/[\u064B-\u065F\u0670\s\u200c]/g, '');
   const list = (es) => `<ol class="lex-list">${es.map(([, pron, pos, g]) => `<li>${pron || pos ? `<span class="lex-pos">${[pron && `[${esc(pron)}]`, pos && esc(posFa(pos))].filter(Boolean).join(' · ')}</span>` : ''}${esc(g)}</li>`).join('')}</ol>`;
   lexPop.innerHTML = `<div class="lex-w">${esc(text)}</div>`
@@ -1796,7 +1798,7 @@ async function route(keepScroll = false) {
   if (!keepScroll) (view === 'poem' && sheetEl ? sheetEl.querySelector('.psheet') : main).focus({ preventScroll: true });
 }
 // Site version, shown very small in the bottom-right corner, in the menu and in «درباره». Bump it with each release.
-export const VERSION = '1.0.23';
+export const VERSION = '1.0.24';
 {
   const v = document.createElement('div');
   v.className = 'site-ver'; v.setAttribute('aria-hidden', 'true');
