@@ -1364,3 +1364,19 @@ body.psheet-open .top-edge { height: calc(env(safe-area-inset-top, 0px) + var(--
 .tl-cap.fog:hover::before { background: rgb(214 212 200 / .8); }
 :root[data-theme="dark"] .tl-cap.fog::before { background: rgb(40 42 35 / .8); }
 :root[data-theme="dark"] .tl-cap.fog:hover::before { background: rgb(49 51 44 / .8); }
+
+/* Word meaning bubble (long press on a poem word, 1.0.23; off when WORD_MEANING is false in js/app.js). */
+html.lex-on .pcard .verses { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.lex-mark { position: fixed; z-index: 90; border-radius: 6px; background: var(--accent-soft); mix-blend-mode: multiply; pointer-events: none; }
+[data-theme="dark"] .lex-mark, .dark .lex-mark { mix-blend-mode: screen; }
+.lex-pop { position: fixed; z-index: 91; width: min(360px, calc(100vw - 24px)); max-height: min(46vh, 380px); overflow: auto; overscroll-behavior: contain;
+  padding: 14px 16px 12px; border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: 0 10px 34px rgba(0, 0, 0, .18), 0 0 0 1px var(--line);
+  font-family: var(--ui); font-size: .9rem; line-height: 1.75; text-align: right; direction: rtl; }
+.lex-w { font-weight: 670; font-size: 1.05rem; margin-bottom: 4px; }
+.lex-head { font-weight: 670; font-size: .82rem; color: var(--accent); margin: 8px 0 0; }
+.lex-list { margin: 0; padding: 0; list-style: none; }
+.lex-list li { padding: 6px 0; border-top: 1px solid var(--line); }
+.lex-list li:first-child { border-top: 0; }
+.lex-pos { display: block; font-size: .74rem; color: var(--muted); line-height: 1.5; }
+.lex-wait, .lex-none { margin: 4px 0; color: var(--muted); }
+.lex-src { margin-top: 6px; font-size: .68rem; color: var(--muted); opacity: .8; }

@@ -6,8 +6,14 @@ import { search, searchOffline, highlight, norm as searchNorm } from './search.j
 import { mountWall, unmountWall, wallChoice, setWallChoice } from './wall.js';
 import { attachSheetDrag } from './sheetdrag.js';
 import { ms } from './icons.js';
+import { lookup as lexLookup, byMarks } from './lexicon.js';
 import { overlayOpened, overlayClosed, overlayNavigate, overlayIsOpen, overlaySwap, overlayForget } from './overlay.js';
 import { BASE, toHref, fromHref, here, go, onNavigate, resolveHere, shareURL } from './route.js';
+
+// Word meaning on a long press (لغت‌نامهٔ دهخدا, js/lexicon.js): set to false to turn the whole feature off
+// (the press, the bubble and its line in «درباره»). Nothing else needs to change.
+export const WORD_MEANING = true;
+document.documentElement.classList.toggle('lex-on', WORD_MEANING);
 
 const $ = (s, el = document) => el.querySelector(s);
 const main = $('#main');
@@ -387,6 +393,7 @@ function openAbout() {
       <p>سُرایش ساده ساخته شده تا فقط شعر بخوانی، بی‌شلوغی و بی‌حواس‌پرتی. شعر سخنوران دلخواهت را دانلود کن تا بدون اینترنت هم همیشه در گوشی‌ات باشد و هر جا که هستی به‌راحتی بخوانی. هر بیتی را که دوست داری نشان کن تا بماند، یا از آن تصویری بساز و با دیگران به اشتراک بگذار.</p>
       <p>متن همهٔ اشعار از <a href="https://ganjoor.net" target="_blank" rel="noopener">گنجور</a> گرفته شده است. سپاس از گنجور و همهٔ کسانی که این گنجینه را گرد آورده‌اند.</p>
       <p>معنی بیت‌ها و خلاصهٔ شعرهایی که با «هوش مصنوعی:» شروع می‌شوند، کار <a href="https://dev.arman.ac/posts/largest-commentary-in-the-history-of-persian-poetry/" target="_blank" rel="noopener">آرمان نژاد</a> است که با مدل هوش مصنوعی <span dir="ltr">Claude Opus 5.5</span> برای همهٔ گنجور نوشته شده است. معنی‌های دیگر کار ویراستاران گنجور است.</p>
+      ${WORD_MEANING ? '' : '<!--'}<p>معنی واژه‌ها (انگشت را روی واژه نگه دارید) از «لغت‌نامهٔ دهخدا»، مؤسسهٔ لغت‌نامهٔ دهخدا، دانشگاه تهران است.</p>${WORD_MEANING ? '' : '-->'}
       <p>برای نصب روی گوشی: در سافاری دکمهٔ اشتراک‌گذاری و سپس «افزودن به صفحهٔ اصلی» را بزن؛ در کروم از منوی سه‌نقطه «نصب برنامه» را انتخاب کن.</p>
       <p>قلم این سایت «کهربا» از <a href="https://fontiran.com/license/YVO2HC8R" target="_blank" rel="noopener">فونت ایران</a> است و به صورت قانونی و با مجوز استفاده می‌شود.</p>
       <h4 class="about-h">حریم خصوصی</h4>
@@ -1052,6 +1059,101 @@ function cardHTML(path, poem, poetN, cat, opts = {}) {
   </article>`;
 }
 
+/* Word meaning (WORD_MEANING at the top turns it off): hold a finger on a word of a poem for a moment and its meanings from
+   لغت‌نامهٔ دهخدا show in a small bubble over it (js/lexicon.js). A short tap still opens the couplet;
+   moving the finger (scrolling) cancels the press. */
+const LP_MS = 450;
+const WORD_GAP = /[\s،؛؟!?.,:;«»"'()[\]\-–—…*٭]/;
+let lexPop = null, lexMark = null, swallowClick = 0, lexSeq = 0;
+// The word under a point of the screen, if the point is on the text of a misra.
+function wordAt(x, y) {
+  let node, off;
+  if (document.caretPositionFromPoint) { const p = document.caretPositionFromPoint(x, y); node = p?.offsetNode; off = p?.offset; }
+  else if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); node = r?.startContainer; off = r?.startOffset; }
+  if (!node || node.nodeType !== 3 || !node.parentElement?.closest('.verses .m')) return null;
+  const t = node.data;
+  let a = Math.min(off, t.length), b = a;
+  if (a > 0 && (a === t.length || WORD_GAP.test(t[a]))) a = b = a - 1;
+  if (WORD_GAP.test(t[a] || ' ')) return null;
+  while (a > 0 && !WORD_GAP.test(t[a - 1])) a--;
+  while (b < t.length && !WORD_GAP.test(t[b])) b++;
+  const range = document.createRange();
+  range.setStart(node, a); range.setEnd(node, b);
+  const rects = [...range.getClientRects()];
+  if (!rects.some((r) => x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6)) return null;
+  return { text: t.slice(a, b).replace(/ـ/g, ''), rect: range.getBoundingClientRect() };
+}
+function wireLongPress(verses) {
+  let t = 0, x0 = 0, y0 = 0;
+  const stop = () => { clearTimeout(t); t = 0; };
+  verses.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || e.button > 0) return;
+    stop(); x0 = e.clientX; y0 = e.clientY;
+    t = setTimeout(() => {
+      t = 0;
+      const w = wordAt(x0, y0);
+      if (!w) return;
+      swallowClick = Date.now() + 1000; // the finger lifting after the press is not a tap on the couplet
+      showLex(w);
+    }, LP_MS);
+  });
+  verses.addEventListener('pointermove', (e) => { if (t && Math.hypot(e.clientX - x0, e.clientY - y0) > 10) stop(); });
+  verses.addEventListener('pointerup', stop);
+  verses.addEventListener('pointercancel', stop);
+  // Android opens its own menu on a long press; the press is ours.
+  verses.addEventListener('contextmenu', (e) => { if (t || Date.now() < swallowClick) e.preventDefault(); });
+}
+document.addEventListener('click', (e) => { if (Date.now() < swallowClick) { swallowClick = 0; e.preventDefault(); e.stopPropagation(); } }, true);
+const POS_FA = { 'اِ': 'اسم', 'ص': 'صفت', 'ق': 'قید', 'مص': 'مصدر', 'اِمص': 'اسم مصدر', 'ع': 'عربی', 'اِخ': 'نام', 'نف': 'صفت فاعلی', 'ن مف': 'صفت مفعولی', 'حرف': 'حرف', 'ضمیر': 'ضمیر', 'صوت': 'صوت', 'فعل': 'فعل' };
+const posFa = (p) => p.split(/\s*،\s*/).map((x) => x.split(/\s+/).map((y) => POS_FA[y] || y).join(' ')).join('، ');
+function closeLex() {
+  lexSeq++;
+  lexPop?.remove(); lexMark?.remove();
+  lexPop = lexMark = null;
+}
+function placeLex(rect) {
+  const pw = lexPop.offsetWidth, ph = lexPop.offsetHeight, m = 12;
+  const left = Math.max(m, Math.min(innerWidth - pw - m, rect.left + rect.width / 2 - pw / 2));
+  const above = rect.top - ph - 10 >= m + 40 || rect.bottom + ph + 10 > innerHeight - m;
+  lexPop.style.left = left + 'px';
+  lexPop.style.top = Math.max(m, above ? rect.top - ph - 10 : rect.bottom + 10) + 'px';
+}
+async function showLex({ text, rect }) {
+  closeLex();
+  const seq = lexSeq;
+  lexMark = document.createElement('div');
+  lexMark.className = 'lex-mark';
+  Object.assign(lexMark.style, { left: rect.left - 3 + 'px', top: rect.top - 1 + 'px', width: rect.width + 6 + 'px', height: rect.height + 2 + 'px' });
+  lexPop = document.createElement('div');
+  lexPop.className = 'lex-pop';
+  lexPop.setAttribute('role', 'dialog');
+  lexPop.innerHTML = `<div class="lex-w">${esc(text)}</div><p class="lex-wait">…</p>`;
+  document.body.append(lexMark, lexPop);
+  placeLex(rect);
+  if (navigator.vibrate) navigator.vibrate(8);
+  let found = [];
+  try { found = await lexLookup(text); } catch { /* offline and never fetched */ }
+  if (seq !== lexSeq) return;
+  // The poem's vowel marks pick the readings that fit (تُرک hides [تَ]); the first section is the word itself.
+  found = found.map((f, i) => (i === found.length - 1 ? { ...f, entries: byMarks(text, f.entries) } : f));
+  const bare = text.replace(/[\u064B-\u065F\u0670\s\u200c]/g, '');
+  const list = (es) => `<ol class="lex-list">${es.map(([, pron, pos, g]) => `<li>${pron || pos ? `<span class="lex-pos">${[pron && `[${esc(pron)}]`, pos && esc(posFa(pos))].filter(Boolean).join(' · ')}</span>` : ''}${esc(g)}</li>`).join('')}</ol>`;
+  lexPop.innerHTML = `<div class="lex-w">${esc(text)}</div>`
+    + (found.length ? found.map((f) => (f.head.replace(/\s/g, '') !== bare || found.length > 1 ? `<div class="lex-head">${esc(f.head)}</div>` : '') + list(f.entries)).join('')
+      : '<p class="lex-none">معنی این واژه در لغت‌نامه پیدا نشد.</p>')
+    + '<div class="lex-src">لغت‌نامهٔ دهخدا</div>';
+  placeLex(rect);
+}
+// A tap anywhere else, a scroll or a page change closes the bubble; that tap does nothing else.
+document.addEventListener('pointerdown', (e) => {
+  if (!lexPop || e.target.closest('.lex-pop')) return;
+  closeLex();
+  swallowClick = Date.now() + 600;
+}, true);
+addEventListener('scroll', (e) => { if (lexPop && !e.target.closest?.('.lex-pop')) closeLex(); }, true);
+addEventListener('popstate', closeLex);
+addEventListener('resize', closeLex);
+
 function mountCard(stack, path, poem, poetN, cat, opts) {
   stack.insertAdjacentHTML('beforeend', cardHTML(path, poem, poetN, cat, opts));
   const card = stack.lastElementChild;
@@ -1063,6 +1165,7 @@ function mountCard(stack, path, poem, poetN, cat, opts) {
     const b = e.target.closest('.bayt');
     if (b) openBayt(ctx, +b.dataset.i, b);
   });
+  if (WORD_MEANING) wireLongPress(card.querySelector('.verses'));
   card.querySelector('.save').addEventListener('click', (e) => {
     const on = saved.toggle(meta);
     refreshMarks(path);
@@ -1700,7 +1803,7 @@ async function route(keepScroll = false) {
   if (!keepScroll) (view === 'poem' && sheetEl ? sheetEl.querySelector('.psheet') : main).focus({ preventScroll: true });
 }
 // Site version, shown very small in the bottom-right corner, in the menu and in «درباره». Bump it with each release.
-export const VERSION = '1.0.22';
+export const VERSION = '1.0.26';
 {
   const v = document.createElement('div');
   v.className = 'site-ver'; v.setAttribute('aria-hidden', 'true');
