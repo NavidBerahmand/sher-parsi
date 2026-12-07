@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build data/lex/: the word meanings a long press on a poem word shows (test, 2026-12).
+"""Build data/lex/: the word meanings a long press on a poem word shows (2026-12; the switch is WORD_MEANING in js/app.js).
 
 Source: لغت‌نامهٔ دهخدا as dumped in github.com/nimah79/Dehkhoda-SQL (33 .sql.gz files).
   git clone --depth 1 https://github.com/nimah79/Dehkhoda-SQL ../Dehkhoda-SQL

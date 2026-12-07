@@ -1365,8 +1365,8 @@ body.psheet-open .top-edge { height: calc(env(safe-area-inset-top, 0px) + var(--
 :root[data-theme="dark"] .tl-cap.fog::before { background: rgb(40 42 35 / .8); }
 :root[data-theme="dark"] .tl-cap.fog:hover::before { background: rgb(49 51 44 / .8); }
 
-/* Word meaning bubble (long press on a poem word, test 1.0.23). */
-.pcard .verses { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+/* Word meaning bubble (long press on a poem word, 1.0.23; off when WORD_MEANING is false in js/app.js). */
+html.lex-on .pcard .verses { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .lex-mark { position: fixed; z-index: 90; border-radius: 6px; background: var(--accent-soft); mix-blend-mode: multiply; pointer-events: none; }
 [data-theme="dark"] .lex-mark, .dark .lex-mark { mix-blend-mode: screen; }
 .lex-pop { position: fixed; z-index: 91; width: min(360px, calc(100vw - 24px)); max-height: min(46vh, 380px); overflow: auto; overscroll-behavior: contain;

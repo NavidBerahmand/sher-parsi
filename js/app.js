@@ -10,6 +10,11 @@ import { lookup as lexLookup, byMarks } from './lexicon.js';
 import { overlayOpened, overlayClosed, overlayNavigate, overlayIsOpen, overlaySwap, overlayForget } from './overlay.js';
 import { BASE, toHref, fromHref, here, go, onNavigate, resolveHere, shareURL } from './route.js';
 
+// Word meaning on a long press (لغت‌نامهٔ دهخدا, js/lexicon.js): set to false to turn the whole feature off
+// (the press, the bubble and its line in «درباره»). Nothing else needs to change.
+export const WORD_MEANING = true;
+document.documentElement.classList.toggle('lex-on', WORD_MEANING);
+
 const $ = (s, el = document) => el.querySelector(s);
 const main = $('#main');
 const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -388,7 +393,7 @@ function openAbout() {
       <p>سُرایش ساده ساخته شده تا فقط شعر بخوانی، بی‌شلوغی و بی‌حواس‌پرتی. شعر سخنوران دلخواهت را دانلود کن تا بدون اینترنت هم همیشه در گوشی‌ات باشد و هر جا که هستی به‌راحتی بخوانی. هر بیتی را که دوست داری نشان کن تا بماند، یا از آن تصویری بساز و با دیگران به اشتراک بگذار.</p>
       <p>متن همهٔ اشعار از <a href="https://ganjoor.net" target="_blank" rel="noopener">گنجور</a> گرفته شده است. سپاس از گنجور و همهٔ کسانی که این گنجینه را گرد آورده‌اند.</p>
       <p>معنی بیت‌ها و خلاصهٔ شعرهایی که با «هوش مصنوعی:» شروع می‌شوند، کار <a href="https://dev.arman.ac/posts/largest-commentary-in-the-history-of-persian-poetry/" target="_blank" rel="noopener">آرمان نژاد</a> است که با مدل هوش مصنوعی <span dir="ltr">Claude Opus 5.5</span> برای همهٔ گنجور نوشته شده است. معنی‌های دیگر کار ویراستاران گنجور است.</p>
-      <p>معنی واژه‌ها (انگشت را روی واژه نگه دارید) از «لغت‌نامهٔ دهخدا»، مؤسسهٔ لغت‌نامهٔ دهخدا، دانشگاه تهران است.</p>
+      ${WORD_MEANING ? '' : '<!--'}<p>معنی واژه‌ها (انگشت را روی واژه نگه دارید) از «لغت‌نامهٔ دهخدا»، مؤسسهٔ لغت‌نامهٔ دهخدا، دانشگاه تهران است.</p>${WORD_MEANING ? '' : '-->'}
       <p>برای نصب روی گوشی: در سافاری دکمهٔ اشتراک‌گذاری و سپس «افزودن به صفحهٔ اصلی» را بزن؛ در کروم از منوی سه‌نقطه «نصب برنامه» را انتخاب کن.</p>
       <p>قلم این سایت «کهربا» از <a href="https://fontiran.com/license/YVO2HC8R" target="_blank" rel="noopener">فونت ایران</a> است و به صورت قانونی و با مجوز استفاده می‌شود.</p>
       <h4 class="about-h">حریم خصوصی</h4>
@@ -1054,7 +1059,7 @@ function cardHTML(path, poem, poetN, cat, opts = {}) {
   </article>`;
 }
 
-/* Word meaning (test): hold a finger on a word of a poem for a moment and its meanings from
+/* Word meaning (WORD_MEANING at the top turns it off): hold a finger on a word of a poem for a moment and its meanings from
    لغت‌نامهٔ دهخدا show in a small bubble over it (js/lexicon.js). A short tap still opens the couplet;
    moving the finger (scrolling) cancels the press. */
 const LP_MS = 450;
@@ -1136,7 +1141,7 @@ async function showLex({ text, rect }) {
   lexPop.innerHTML = `<div class="lex-w">${esc(text)}</div>`
     + (found.length ? found.map((f) => (f.head.replace(/\s/g, '') !== bare || found.length > 1 ? `<div class="lex-head">${esc(f.head)}</div>` : '') + list(f.entries)).join('')
       : '<p class="lex-none">معنی این واژه در لغت‌نامه پیدا نشد.</p>')
-    + '<div class="lex-src">لغت‌نامهٔ دهخدا · آزمایشی</div>';
+    + '<div class="lex-src">لغت‌نامهٔ دهخدا</div>';
   placeLex(rect);
 }
 // A tap anywhere else, a scroll or a page change closes the bubble; that tap does nothing else.
@@ -1160,7 +1165,7 @@ function mountCard(stack, path, poem, poetN, cat, opts) {
     const b = e.target.closest('.bayt');
     if (b) openBayt(ctx, +b.dataset.i, b);
   });
-  wireLongPress(card.querySelector('.verses'));
+  if (WORD_MEANING) wireLongPress(card.querySelector('.verses'));
   card.querySelector('.save').addEventListener('click', (e) => {
     const on = saved.toggle(meta);
     refreshMarks(path);
@@ -1798,7 +1803,7 @@ async function route(keepScroll = false) {
   if (!keepScroll) (view === 'poem' && sheetEl ? sheetEl.querySelector('.psheet') : main).focus({ preventScroll: true });
 }
 // Site version, shown very small in the bottom-right corner, in the menu and in «درباره». Bump it with each release.
-export const VERSION = '1.0.25';
+export const VERSION = '1.0.26';
 {
   const v = document.createElement('div');
   v.className = 'site-ver'; v.setAttribute('aria-hidden', 'true');

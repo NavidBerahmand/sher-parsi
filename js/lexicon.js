@@ -1,4 +1,4 @@
-// Word meanings for a long press on a poem word (test): لغت‌نامهٔ دهخدا, cut down by tools/build_lexicon.py
+// Word meanings for a long press on a poem word (switch: WORD_MEANING in js/app.js): لغت‌نامهٔ دهخدا, cut down by tools/build_lexicon.py
 // to the words of the site's poems, one short line per sense, in data/lex/ (fetched only when needed; the
 // service worker keeps what was fetched, so a word looked up once works offline).
 // fold() and forms() must stay in step with tools/build_lexicon.py.
