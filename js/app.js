@@ -1052,6 +1052,7 @@ function cardHTML(path, poem, poetN, cat, opts = {}) {
       ${opts.fal ? `<div class="fal-badge">${ICON.star}فال تو</div><br>` : ''}
       <span class="who"><a href="${esc(toHref(catHref(slug)))}">${esc(poetN)}</a>${bookLink}</span>
       <h2 class="ptitle">${esc(poem.Title)}</h2>
+      ${poem.Doubt ? '<p class="doubt">هدایت در انتساب این رباعی به خیام تردید داشته است</p>' : ''}
     </header>
     <div class="verses">${renderBlocks(blocks(poem))}</div>
     ${poem.PoemSummary ? `<details class="about ${opts.fal ? 'fal' : ''}" ${opts.fal ? 'open' : ''}><summary>${opts.fal ? 'تعبیر فال' : 'دربارهٔ این شعر'}${ICON.down}</summary><p>${esc(poem.PoemSummary.replace(/\s*\n\s*/g, ' '))}</p></details>` : ''}
@@ -1803,7 +1804,7 @@ async function route(keepScroll = false) {
   if (!keepScroll) (view === 'poem' && sheetEl ? sheetEl.querySelector('.psheet') : main).focus({ preventScroll: true });
 }
 // Site version, shown very small in the bottom-right corner, in the menu and in «درباره». Bump it with each release.
-export const VERSION = '1.0.26';
+export const VERSION = '1.0.27';
 {
   const v = document.createElement('div');
   v.className = 'site-ver'; v.setAttribute('aria-hidden', 'true');

@@ -577,6 +577,8 @@ body.wall-mode .topbar, body.wall-mode main#main { display: none; }
 .pcard .poem-bar { margin: 0 -6px; padding-top: 8px; }
 .pcard .poem-head { padding-top: 18px; }
 .pcard .ptitle { margin-top: 8px; font-size: 1.18rem; font-weight: var(--fw-strong); }
+/* Hedayat's doubt about a quatrain (poem.Doubt, js/data.js dropStars): one quiet line under the title. */
+.pcard .doubt { margin: 6px 0 0; font-family: var(--ui); font-size: .78rem; color: var(--muted); }
 .pcard .verses { margin: 26px 0 8px; }
 .pcard .about { margin-top: 56px; padding: 20px 4px 112px; border-top: 0; }
 .pcard .about summary { justify-content: center; gap: 6px; font-size: .82rem; font-weight: 350; color: var(--muted); }

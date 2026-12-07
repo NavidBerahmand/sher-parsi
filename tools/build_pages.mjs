@@ -34,7 +34,9 @@ const cut = (s, n) => (s.length > n ? `${s.slice(0, n).replace(/\s+\S*$/, '')}â€
 // A poem's description: its first couplet (or the start of its prose).
 function firstLines(body) {
   if (!body?.V) return '';
-  const rows = body.V.map(([pos, t]) => [pos, one(fixMarks(plainText(t)))]).filter(([, t]) => t);
+  // A star at the start of a misra (js/data.js dropStars) is not part of the poem.
+  const rows = body.V.map(([pos, t]) => [pos, one(fixMarks(plainText(t)))])
+    .map(([pos, t]) => [pos, pos === 'P' ? t : t.replace(/^[\s\u200c]*\*[\s\u200c]*(?=[\u0600-\u06ff])/, '')]).filter(([, t]) => t);
   const verse = rows.filter(([pos]) => ['R', 'L', 'C1', 'C2', 'S'].includes(pos)).slice(0, 2).map(([, t]) => t);
   if (verse.length) return cut(verse.join(' / '), 150);
   const prose = rows.find(([pos]) => pos === 'P');

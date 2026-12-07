@@ -59,13 +59,26 @@ const ENT = { quot: '"', laquo: '«', raquo: '»', amp: '&', lt: '<', gt: '>', n
 export const plainText = (s) => (typeof s === 'string' && /[&<]/.test(s)
   ? s.replace(/<\/?[a-z][^>]*>?/gi, '').replace(/&(#\d+|[a-z]+);/gi, (m, e) => (e[0] === '#' ? String.fromCodePoint(+e.slice(1)) : ENT[e.toLowerCase()] ?? m))
   : s);
+// A star at the very start of a misra: in Hedayat's «ترانه‌های خیام» (khayyam/tarane) it marks a quatrain he doubted
+// was Khayyam's own (his preface, «خیام شاعر»), so it becomes p.Doubt and a note under the title; elsewhere it is a stray
+// typo in Ganjoor's text. Either way it is taken off the line. Lines that are only a divider (***) are left as they are.
+const LEAD_STAR = /^[\s\u200c]*\*[\s\u200c]*(?=[\u0600-\u06ff])/;
+const VERSE_POS = new Set(['Right', 'Left', 'CenteredVerse1', 'CenteredVerse2', 'Single']);
+function dropStars(p) {
+  (p.Verses || []).forEach((v, i) => {
+    if (!VERSE_POS.has(v.Position) || typeof v.Text !== 'string' || !LEAD_STAR.test(v.Text)) return;
+    v.Text = v.Text.replace(LEAD_STAR, '');
+    if (i === 0 && /^\/?khayyam\/tarane\//.test(p.FullUrl || '')) p.Doubt = true;
+  });
+  return p;
+}
 function expand(p) {
   if (!p || p.Verses) return p;
   p.Verses = p.V.filter((v) => !(typeof v[1] === 'string' && v[1].includes('<') && !plainText(v[1]).trim()))
     .map(([pos, Text, CoupletIndex, SectionIndex1, CoupletSummary]) => ({ Position: POS[pos], Text: fixMarks(plainText(Text)), CoupletIndex, SectionIndex1, CoupletSummary }));
   p.Title = fixMarks(p.Title);
   delete p.V;
-  return p;
+  return dropStars(p);
 }
 
 // One name per poet, used everywhere on the site (wall, lists, poet pages, poems, share images).
