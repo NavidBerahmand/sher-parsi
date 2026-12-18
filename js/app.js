@@ -928,7 +928,9 @@ async function viewCat(path) {
   main.dataset.cat = path;
   document.body.classList.toggle('poet-bg', isPoet && !!poet);
   const dl = isPoet && poet ? dlButton(slug) : '';
-  main.innerHTML = `<button class="icon-btn page-x tip-l" id="pageX" aria-label="بستن" data-tip="بستن">${ICON.x}</button>${dl}<div class="wrap fadein">${head}
+  // Contents pages (a book or a section of it): a home disc beside the close button (Navid 2026-12-18, 1.0.29).
+  const home = isPoet ? '' : `<button class="icon-btn page-x page-home tip-l" id="pageHome" aria-label="خانه" data-tip="خانه">${ICON.home}</button>`;
+  main.innerHTML = `<button class="icon-btn page-x tip-l" id="pageX" aria-label="بستن" data-tip="بستن">${ICON.x}</button>${dl}${home}<div class="wrap fadein">${head}
     ${groups ? shelfHTML(groups, author, '', (b) => libMeta(...bookCat(b.href), { href: b.href, title: b.title, author, where: 'page' })) : books ? `<div class="parts">${books}</div>` : ''}
     ${poems.length ? `<div class="list-tools"><span class="count">${fa(poems.length)} شعر</span></div>
       <ul class="poems" id="pm">${poems.slice(0, shown).map(poemItem).join('')}</ul>
@@ -949,6 +951,7 @@ async function viewCat(path) {
     else go(isPoet ? '#/' : catHref(parentOf(path)));
   });
   $('#pageDl')?.addEventListener('click', () => startPoetSave(slug));
+  $('#pageHome')?.addEventListener('click', () => go('#/'));
   $('#bioT')?.addEventListener('click', (e) => {
     const b = $('#bio'); b.classList.toggle('clamp');
     e.currentTarget.textContent = b.classList.contains('clamp') ? 'بیشتر' : 'کمتر';
@@ -1804,7 +1807,7 @@ async function route(keepScroll = false) {
   if (!keepScroll) (view === 'poem' && sheetEl ? sheetEl.querySelector('.psheet') : main).focus({ preventScroll: true });
 }
 // Site version, shown very small in the bottom-right corner, in the menu and in «درباره». Bump it with each release.
-export const VERSION = '1.0.28';
+export const VERSION = '1.0.29';
 {
   const v = document.createElement('div');
   v.className = 'site-ver'; v.setAttribute('aria-hidden', 'true');
