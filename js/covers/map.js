@@ -601,4 +601,7 @@ export const COVERS = {
   "emad/rohaee": 84,
   "emad/no": 85,
   "emad/mashhadi": 86,
+  "dowlatshah/tazkera": 87,
+  "dowlatshah/~other": 88,
+  "forouzanfar/divan": 89,
 };
