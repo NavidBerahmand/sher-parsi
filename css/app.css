@@ -1382,3 +1382,6 @@ html.lex-on .pcard .verses { -webkit-touch-callout: none; -webkit-user-select: n
 .lex-pos { display: block; font-size: .74rem; color: var(--muted); line-height: 1.5; }
 .lex-wait, .lex-none { margin: 4px 0; color: var(--muted); }
 .lex-src { margin-top: 6px; font-size: .68rem; color: var(--muted); opacity: .8; }
+
+/* Home disc beside the close button on contents pages (Navid 2026-12-18, 1.0.29): same black disc, 10px gap. */
+.page-x.page-home { left: calc(var(--gutter) + 46px); }
